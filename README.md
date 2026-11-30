@@ -6,7 +6,7 @@
 An interactive, bedside clinical acid-base calculator and teaching tool designed for critical care and internal medicine. It integrates traditional Henderson-Hasselbalch and Anion Gap evaluation with Peter Stewart’s physicochemical Strong Ion Difference (SID) framework to dissect complex, mixed acid-base disorders in real time.
 
 ## Key Features
-- **Blood Gas Validity & Traditional Analysis:** Automated internal consistency verification (Kassirer-Bleich check), expected respiratory/metabolic compensation formulas, albumin-corrected Anion Gap, and Delta-Delta ($\Delta/\Delta$) ratio interpretation.
+- **Blood Gas Validity & Traditional Analysis:** Automated internal consistency verification, expected respiratory/metabolic compensation formulas, albumin-corrected Anion Gap, and Delta-Delta ($\Delta/\Delta$) ratio interpretation.
 - **Fencl-Stewart Physicochemical Partitioning:** Quantifies individual metabolic drivers—free water ($\text{Na}^+$), chloride ($\text{Cl}^-$), weak acids/albumin ($\text{A}_{\text{tot}}$), lactate, and unmeasured anions (Strong Ion Gap / SIG).
 - **Dynamic Visualizations:** Real-time **Vertical Gamblegrams** (comparing strong cations, strong anions, and buffer bases) alongside an interactive **Davenport Nomogram**.
 - **Serial ABG Flowsheet:** Tracks sequential blood gases across timepoints to visualize acid-base trajectories and response to therapy during ICU admission.
