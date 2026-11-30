@@ -1,6 +1,6 @@
 # Stewart Physicochemical Acid-Base Calculator
 
-🔗 **[Launch live calulator](https://adilk83.github.io/Stewar-A-B-calculator/)**
+🔗 **[Launch Live Calculator](https://adilk83.github.io/Stewart-A-B-calculator/)**
 
 ## Overview
 An interactive, bedside clinical acid-base calculator and teaching tool designed for critical care and internal medicine. It integrates traditional Henderson-Hasselbalch and Anion Gap evaluation with Peter Stewart’s physicochemical Strong Ion Difference (SID) framework to dissect complex, mixed acid-base disorders in real time.
