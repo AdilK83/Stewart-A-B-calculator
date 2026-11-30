@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steward &amp; Henderson-Hasselbalch Acid-Base Workbench</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: radial-gradient(ellipse 60% 240px at 45% 0%, rgba(245, 158, 11, 0.11), transparent 70%), #0b0d11; color: #e2e8f0; }
+    .font-mono-num { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; height: 4px; background: #232938; border-radius: 9999px; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 9999px; background: #f59e0b; border: 2px solid #0b0d11; box-shadow: 0 0 0 1px rgba(245,158,11,0.5); transition: transform 0.1s; }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border-radius: 9999px; background: #f59e0b; border: 2px solid #0b0d11; }
+    .panel-dark { background: #12161f; border: 1px solid #232938; border-radius: 0.75rem; }
+    .panel-glow { background: radial-gradient(ellipse at top right, rgba(245, 158, 11, 0.14), transparent 62%), #12161f; border: 1px solid #262e3f; }
+    .inp-dark { background: #0b0e14; border: 1px solid #283040; color: #f8fafc; border-radius: 0.5rem; transition: border-color 0.15s; }
+    .inp-dark:focus { outline: none; border-color: #38bdf8; }
+    .tab-active { background-color: #f59e0b; color: #0b0d11; font-weight: 700; }
+    .tab-inactive { color: #94a3b8; }
+    .tab-inactive:hover { color: #f8fafc; background-color: #1e232e; }
+    .nav-item { display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.75rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 500; color: #94a3b8; transition: all 0.15s; cursor: pointer; }
+    .nav-item:hover { background: #1a1f29; color: #f8fafc; }
+    .nav-item-active { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); }
+    .status-acid { background: rgba(239, 68, 68, 0.12); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .status-alk { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+    .status-norm { background: rgba(16, 185, 129, 0.12); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .formula-card { background: #0f1218; border: 1px solid #232834; border-radius: 0.5rem; padding: 0.75rem 1rem; }
+    .blur-blind { filter: blur(6px); user-select: none; pointer-events: none; }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    :focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff; color: #0f172a; }
+      .panel-dark, .formula-card { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased flex">
+  <div id="toast" role="status" aria-live="polite" class="no-print fixed bottom-4 right-4 z-50 hidden bg-amber-500 text-slate-950 text-xs font-semibold px-3.5 py-2.5 rounded-lg shadow-xl flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+    <span id="toast-msg">Updated</span>
+    <button id="toast-undo" type="button" class="hidden ml-1 px-2 py-0.5 rounded bg-slate-950 text-amber-300 text-[10px] font-bold hover:bg-slate-800">Undo</button>
+  </div>
+
+  <!-- Left Sidebar Navigation (MedicoZone Dark Style) -->
+  <div id="sidebar-backdrop" class="no-print hidden fixed inset-0 bg-black/60 z-30 lg:hidden"></div>
+  <aside id="sidebar" class="no-print hidden lg:flex lg:w-60 lg:flex-col fixed inset-y-0 left-0 w-64 bg-[#0e1117] border-r border-[#1f2430] z-40">
+    <div class="px-4 py-4 border-b border-[#1f2430] flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 font-bold">
+        <i data-lucide="flask-conical" class="w-4 h-4"></i>
+      </div>
+      <div>
+        <div class="text-sm font-bold text-amber-400 tracking-tight">StewardZone</div>
+        <div class="text-[10px] text-slate-400">Acid-Base Workbench</div>
+      </div>
+    </div>
+
+    <div class="p-3 space-y-4 overflow-y-auto flex-1">
+      <!-- Views Navigation -->
+      <div class="space-y-1">
+        <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Visualizations</div>
+        <button type="button" data-viz="nomogram" class="viz-tab nav-item nav-item-active w-full text-left">Davenport Nomogram</button>
+        <button type="button" data-viz="components" class="viz-tab nav-item w-full text-left">Component Breakdown</button>
+        <button type="button" data-viz="gamblegram" class="viz-tab nav-item w-full text-left">Gamblegram</button>
+        <button type="button" data-viz="sensitivity" class="viz-tab nav-item w-full text-left">Sensitivity Curves</button>
+        <button type="button" data-viz="serial" class="viz-tab nav-item w-full text-left">Serial Tracker</button>
+        <button type="button" data-viz="equations" class="viz-tab nav-item w-full text-left">Live Math &amp; Tests</button>
+      </div>
+
+      <!-- Unified Complex Triple-Disorder Cases -->
+      <div class="space-y-1">
+        <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Triple-Disorder Cases</div>
+        <div class="space-y-0.5">
+          <button type="button" data-preset="normal" class="preset-btn nav-item w-full text-left py-1">Normal Baseline</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t1">1. Sepsis + AKI + Low Alb</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t2">2. DKA + Vomiting + COPD</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t3">3. Salicylate + Vomiting</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t4">4. Ethylene Glycol + EtOH</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t5">5. Cirrhosis + SBP + Lasix</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t6">6. Saline + Sepsis + Low Alb</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t7">7. COPD + Lasix + Lactate</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t8">8. HELLP + MgSO₄ + Hypervent</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t9">9. Post-Arrest + 33°C + Phos</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t10">10. Type 4 RTA + Diarrhea + Vom</button>
+          <button id="btn-random-case" type="button" class="nav-item w-full text-left py-1 text-indigo-300">Random Blind Case</button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="space-y-1 pt-2 border-t border-[#1f2430]">
+        <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Tools &amp; Export</div>
+        <button id="btn-copy-note" type="button" class="nav-item w-full text-left py-1">Copy Consult Note</button>
+        <button id="btn-share-link" type="button" class="nav-item w-full text-left py-1 text-sky-300">Copy Share Link</button>
+        <button id="btn-export-csv" type="button" class="nav-item w-full text-left py-1">Export CSV</button>
+        <button id="btn-print" type="button" class="nav-item w-full text-left py-1">Print / Save PDF</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Shell -->
+  <div class="flex-1 lg:pl-60 flex flex-col min-w-0">
+    <!-- Clean, Uncluttered Top Bar -->
+    <header class="no-print bg-[#0e1117]/85 backdrop-blur-md border-b border-[#1f2430] sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <button id="btn-mobile-menu" type="button" aria-label="Open Navigation Menu" class="lg:hidden h-8 px-2.5 rounded-lg inp-dark text-slate-200 hover:text-white" title="Open Menu">☰</button>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-white leading-tight tracking-tight">Steward &amp; Henderson-Hasselbalch Simulator</h1>
+            <p class="text-[11px] text-slate-400">Educational Physicochemical &amp; Traditional Acid-Base Workbench</p>
+          </div>
+        </div>
+
+        <!-- Quick-Paste EHR + Compact Global Toggles -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="relative w-52 sm:w-64">
+            <input id="in-quick-paste" type="text" placeholder="Paste labs (7.24/29/136/106)" class="w-full h-8 pl-2.5 pr-14 text-xs font-mono-num inp-dark" />
+            <button id="btn-parse-labs" type="button" class="absolute right-1 top-1 bottom-1 px-2 text-[10px] font-bold rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950">Parse</button>
+          </div>
+          <select id="sel-population" aria-label="Patient Population" class="h-8 px-2.5 text-xs font-medium inp-dark">
+            <option value="adult">Adult</option>
+            <option value="pregnancy">Pregnancy</option>
+            <option value="pediatric">Pediatric</option>
+            <option value="neonate">Neonate</option>
+          </select>
+          <button id="btn-pop-normals" type="button" class="h-8 px-2 text-xs font-medium inp-dark hover:border-amber-400 text-amber-300" title="Load selected population's normal labs">Normals</button>
+          <button id="btn-sample-type" type="button" class="h-8 px-2.5 text-xs font-medium inp-dark hover:border-slate-500">Sample: ABG</button>
+          <button id="btn-sliders-toggle" type="button" class="h-8 px-2.5 text-xs font-medium inp-dark hover:border-slate-500" title="Hide or show range sliders for fast Tab entry">Sliders: On</button>
+          <button id="btn-unit-toggle" type="button" class="h-8 px-2.5 text-xs font-medium inp-dark hover:border-slate-500"><span id="unit-label">US</span></button>
+          <button id="btn-baseline-lock" type="button" class="h-8 px-2.5 text-xs font-medium inp-dark hover:border-slate-500"><span id="lbl-baseline">Lock Δ</span></button>
+          <button id="btn-blind-mode" type="button" class="h-8 px-2.5 text-xs font-medium inp-dark hover:border-slate-500"><span id="lbl-blind-mode">Quiz: Off</span></button>
+          <button id="btn-reset" type="button" class="h-8 px-2.5 text-xs font-medium inp-dark hover:border-rose-500/50 text-rose-300">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- Top KPI Cards (4 Balanced MedicoZone-Style Summary Cards) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div id="card-ph" class="rounded-xl border p-3.5 transition-colors status-norm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider opacity-85">pH (37°C) <span id="badge-sample-type" class="font-normal">(ABG)</span></span>
+            <span id="badge-ph-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/30 border border-current/25">Normal</span>
+          </div>
+          <div class="mt-1.5 flex items-baseline gap-2.5">
+            <span id="out-ph" class="text-3xl font-bold font-mono-num tracking-tight">7.40</span>
+            <span id="delta-ph" class="hidden text-xs font-mono-num font-bold px-1.5 py-0.5 rounded bg-black/40"></span>
+            <span class="text-xs font-mono-num opacity-80">[H<sup>+</sup>] <span id="out-h">39.8</span></span>
+          </div>
+          <div id="out-ph-source" class="text-[10px] mt-1.5 opacity-75 truncate">pH@37.0°C: 7.40 | 70 kg Adult</div>
+        </div>
+
+        <div class="panel-glow p-3.5 rounded-xl flex flex-col justify-between">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span class="font-semibold uppercase tracking-wider">Blood Gas &amp; Base</span>
+            <div class="flex gap-1.5 text-[10px] font-mono-num font-bold"><span id="delta-pco2" class="hidden"></span><span id="delta-hco3" class="hidden"></span><span id="delta-sbe" class="hidden"></span></div>
+          </div>
+          <div class="mt-1.5 grid grid-cols-3 gap-2">
+            <div><div class="text-[10px] text-slate-500">PCO<sub>2</sub></div><div class="text-lg font-bold font-mono-num text-white leading-tight"><span id="out-pco2">40.0</span></div></div>
+            <div><div id="lbl-kpi-hco3" class="text-[10px] text-slate-500">HCO<sub>3</sub><sup>&minus;</sup></div><div class="text-lg font-bold font-mono-num text-white leading-tight"><span id="out-hco3">24.5</span></div></div>
+            <div><div id="lbl-kpi-sbe" class="text-[10px] text-slate-500">SBE</div><div class="text-lg font-bold font-mono-num text-white leading-tight"><span id="out-sbe">+0.1</span></div></div>
+          </div>
+          <div class="text-[10px] text-slate-500 mt-1.5 flex justify-between"><span id="ref-pco2-lbl">Ref: 35&ndash;45</span><span id="ref-hco3-lbl">Ref: 22&ndash;26</span><span>BE<sub>wb</sub> <span id="out-be-wb">+0.1</span> | <span title="SBE − Σ(Fencl–Story linear terms): non-zero at extremes or non-adult baselines because linear approximations diverge from full electroneutrality.">Res <span id="out-sbe-res" class="underline decoration-dotted cursor-help">0.0</span></span></span></div>
+        </div>
+
+        <div class="panel-glow p-3.5 rounded-xl flex flex-col justify-between">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span class="font-semibold uppercase tracking-wider text-sky-300/90">Steward Physicochemical</span>
+            <div class="flex gap-1.5 text-[10px] font-mono-num font-bold"><span id="delta-sida" class="hidden"></span><span id="delta-sig" class="hidden"></span></div>
+          </div>
+          <div class="mt-1.5 grid grid-cols-3 gap-2">
+            <div><div class="text-[10px] text-slate-500">pSID<sub>a</sub></div><div class="text-lg font-bold font-mono-num text-sky-400 leading-tight"><span id="out-sida">38.2</span></div></div>
+            <div><div class="text-[10px] text-slate-500">SID<sub>e</sub></div><div class="text-lg font-bold font-mono-num text-sky-300 leading-tight"><span id="out-side">38.2</span></div></div>
+            <div><div class="text-[10px] text-slate-500">SIG<sub>adj</sub></div><div class="text-lg font-bold font-mono-num text-rose-400 leading-tight"><span id="out-sig">0.0</span></div></div>
+          </div>
+          <div class="text-[10px] text-slate-500 mt-1.5">SID<sub>i</sub>: <span id="out-sidi" class="font-mono-num text-slate-300">36.0</span> mEq/L &bull; Electroneutrality</div>
+        </div>
+
+        <div class="panel-glow p-3.5 rounded-xl flex flex-col justify-between">
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span class="font-semibold uppercase tracking-wider">Anion Gap &amp; Oxyg.</span>
+            <span class="text-[10px] text-emerald-400 font-medium" id="out-pf-status">Normal Oxyg.</span>
+          </div>
+          <div class="mt-1.5 grid grid-cols-3 gap-2">
+            <div><div class="text-[10px] text-slate-500">AG<sub>corr</sub></div><div class="text-lg font-bold font-mono-num text-rose-400 leading-tight"><span id="out-ag-corr">7.5</span></div></div>
+            <div><div class="text-[10px] text-slate-500">P/F</div><div class="text-lg font-bold font-mono-num text-emerald-400 leading-tight"><span id="out-pf">452</span></div></div>
+            <div><div class="text-[10px] text-slate-500">A-a</div><div class="text-lg font-bold font-mono-num text-emerald-300 leading-tight"><span id="out-aa">5</span></div></div>
+          </div>
+          <div class="text-[10px] text-slate-500 mt-1.5">AG: <span id="out-ag" class="font-mono-num text-slate-300">7.5</span> &bull; &Delta;/&Delta;: <span id="out-delta-delta" class="font-mono-num text-slate-300">—</span> &bull; <span id="out-exp-aa">Exp A-a ≤15</span></div>
+        </div>
+      </div>
+
+      <!-- Main 12-Column Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- LEFT CONTROLS (5 cols) -->
+        <div class="no-print lg:col-span-5 space-y-3">
+          <!-- Unified pH & Lab HCO3- Control -->
+          <div id="lab-ph-panel" class="panel-dark p-3.5 space-y-2.5 border-amber-500/30">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex items-center gap-2">
+                  <label for="in-ph" class="text-xs font-bold text-amber-300"><span id="lbl-measured-sample">Arterial</span> pH (37°C)</label>
+                  <button id="btn-toggle-autosolve" type="button" class="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 hover:bg-amber-500/30">Auto-Solve: ON</button>
+                </div>
+                <input id="in-ph" type="number" step="0.01" min="6.50" max="7.85" value="7.40" class="w-20 px-2 py-0.5 text-sm font-bold font-mono-num text-right inp-dark" />
+              </div>
+              <input id="rng-ph" type="range" min="6.70" max="7.75" step="0.01" value="7.40" class="w-full" />
+            </div>
+            <div class="pt-2 border-t border-[#232834] space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="in-hco3" class="text-xs font-bold text-sky-300">Measured Lab HCO<sub>3</sub><sup>&minus;</sup></label>
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-sync-ph-hh" type="button" class="px-2 py-0.5 text-[10px] font-bold rounded bg-sky-500 hover:bg-sky-400 text-slate-950">Sync pH</button>
+                  <input id="in-hco3" type="number" step="0.5" min="2.0" max="60.0" placeholder="Auto" class="w-20 px-2 py-0.5 text-sm font-bold font-mono-num text-right inp-dark" />
+                </div>
+              </div>
+              <div id="lab-concordance-badge" class="hidden text-[11px] font-medium px-2.5 py-1.5 rounded-lg"></div>
+            </div>
+          </div>
+
+          <!-- 1. Respiratory -->
+          <div class="panel-dark p-3.5 space-y-2">
+            <div class="flex items-center justify-between border-b border-[#232834] pb-1.5">
+              <div class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-[11px] font-bold">1</span><h2 class="text-xs font-bold text-white">Respiratory (PCO<sub>2</sub> at 37°C)</h2></div>
+            </div>
+            <div class="flex items-center justify-between text-xs"><label for="in-pco2" class="text-slate-300">PCO<sub>2</sub> (mmHg)</label><input id="in-pco2" type="number" step="1" min="10" max="120" value="40" class="w-16 px-1.5 py-0.5 text-xs font-mono-num text-right inp-dark" /></div>
+            <input id="rng-pco2" type="range" min="15" max="100" step="1" value="40" class="w-full" />
+          </div>
+
+          <!-- 2. Strong Ion Difference -->
+          <div class="panel-dark p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-[#232834] pb-1.5">
+              <div class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-sky-500/20 text-sky-300 flex items-center justify-center text-[11px] font-bold">2</span><h2 class="text-xs font-bold text-white">Strong Ion Difference (SID<sub>a</sub> &amp; SIG)</h2></div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-divalent-unit" type="button" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#1e232e] text-slate-300 hover:text-white">Ca/Mg: mEq/L</button>
+                <span class="text-xs font-mono-num font-semibold text-sky-300">SID<sub>a</sub> = <span id="lbl-sida-inline">38.2</span></span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><div class="flex justify-between text-xs mb-0.5"><label for="in-na">Na<sup>+</sup></label><input id="in-na" type="number" step="1" min="100" max="180" value="140" class="w-16 px-1.5 py-0.5 text-xs font-mono-num text-right inp-dark" /></div><input id="rng-na" type="range" min="115" max="165" step="1" value="140" class="w-full" /></div>
+              <div><div class="flex justify-between text-xs mb-0.5"><label for="in-cl">Cl<sup>&minus;</sup></label><input id="in-cl" type="number" step="1" min="50" max="160" value="104" class="w-16 px-1.5 py-0.5 text-xs font-mono-num text-right inp-dark" /></div><input id="rng-cl" type="range" min="75" max="135" step="1" value="104" class="w-full" /></div>
+              <div><div class="flex justify-between text-xs mb-0.5"><label for="in-k">K<sup>+</sup></label><input id="in-k" type="number" step="0.1" min="1.5" max="10.0" value="4.0" class="w-16 px-1.5 py-0.5 text-xs font-mono-num text-right inp-dark" /></div><input id="rng-k" type="range" min="2.0" max="8.0" step="0.1" value="4.0" class="w-full" /></div>
+              <div><div class="flex justify-between text-xs mb-0.5"><label for="in-lac">Lactate<sup>&minus;</sup></label><input id="in-lac" type="number" step="0.1" min="0" max="30" value="1.2" class="w-16 px-1.5 py-0.5 text-xs font-mono-num text-right inp-dark" /></div><input id="rng-lac" type="range" min="0" max="20" step="0.1" value="1.2" class="w-full" /></div>
+              <div><div class="flex justify-between text-xs mb-0.5"><label for="in-ca">iCa<sup>2+</sup> (<span class="unit-div">mEq/L</span>)</label><input id="in-ca" type="number" step="0.1" min="0.4" max="5.0" value="2.2" class="w-16 px-1.5 py-0.5 text-xs font-mono-num text-right inp-dark" /></div><input id="rng-ca" type="range" min="0.5" max="4.0" step="0.1" value="2.2" class="w-full" /></div>
+              <div><div class="flex justify-between text-xs mb-0.5"><label for="in-mg">iMg<sup>2+</sup> (<span class="unit-div">mEq/L</span>)</label><input id="in-mg" type="number" step="0.1" min="0.2" max="5.0" value="1.5" class="w-16 px-1.5 py-0.5 text-xs font-mono-num text-right inp-dark" /></div><input id="rng-mg" type="range" min="0.3" max="5.0" step="0.1" value="1.5" class="w-full" /></div>
+            </div>
+            <div id="sim-sig-control" class="pt-1.5 border-t border-[#232834]">
+              <div class="flex justify-between text-xs mb-0.5"><label for="in-uma" class="font-medium text-rose-300">Unmeasured Anions / SIG (mEq/L)</label><input id="in-uma" type="number" step="0.5" min="-10" max="40" value="0.0" class="w-16 px-1.5 py-0.5 text-xs font-mono-num text-right inp-dark" /></div>
+              <input id="rng-uma" type="range" min="-5" max="25" step="0.5" value="0" class="w-full" />
+            </div>
+          </div>
+
+          <!-- 3. Weak Acids -->
+          <div class="panel-dark p-3.5 space-y-2">
+            <div class="flex items-center justify-between border-b border-[#232834] pb-1.5">
+              <div class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-amber-500/20 text-amber-300 flex items-center justify-center text-[11px] font-bold">3</span><h2 class="text-xs font-bold text-white">Weak Non-Volatile Acids (A<sub>tot</sub>)</h2></div>
+              <span class="text-xs font-mono-num font-semibold text-amber-300">[A<sup>&minus;</sup>] = <span id="lbl-atot-inline">13.7</span></span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><div class="flex justify-between text-xs mb-0.5"><label for="in-alb">Albumin (<span class="unit-alb">g/dL</span>)</label><input id="in-alb" type="number" step="0.1" min="0.5" max="7.5" value="4.2" class="w-16 px-1.5 py-0.5 text-xs font-mono-num text-right inp-dark" /></div><input id="rng-alb" type="range" min="0.5" max="6.5" step="0.1" value="4.2" class="w-full" /></div>
+              <div><div class="flex justify-between text-xs mb-0.5"><label for="in-phos">Phosphate (<span class="unit-phos">mg/dL</span>)</label><input id="in-phos" type="number" step="0.1" min="0.5" max="15.0" value="3.4" class="w-16 px-1.5 py-0.5 text-xs font-mono-num text-right inp-dark" /></div><input id="rng-phos" type="range" min="0.5" max="12.0" step="0.1" value="3.4" class="w-full" /></div>
+            </div>
+          </div>
+
+          <!-- Interventions Accordion (Cleanly tucked out of header!) -->
+          <details id="bolus-bar" class="panel-dark p-3.5">
+            <summary class="flex items-center justify-between text-xs font-bold text-white">
+              <span class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-violet-500/20 text-violet-300 flex items-center justify-center text-[11px] font-bold">4</span>IV Fluids, CRRT Builder &amp; Vent Titration</span>
+              <span class="text-[11px] text-slate-400 font-normal">Expand &darr;</span>
+            </summary>
+            <div class="mt-3 pt-2.5 border-t border-[#232834] space-y-2.5">
+              <p class="text-[10px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded px-2 py-1">Educational simulations only: balanced fluids (RL/Plasma-Lyte) model post-metabolism effective SID assuming complete oxidation of lactate/acetate/gluconate; pre-metabolism anions and PK/PD kinetics are not modeled.</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" id="btn-fluid-nacl" class="px-2.5 py-1 text-xs rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">+2L 0.9% NaCl</button>
+                <button type="button" id="btn-fluid-rl" class="px-2.5 py-1 text-xs rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">+2L Balanced</button>
+                <button type="button" id="btn-fluid-nahco3" class="px-2.5 py-1 text-xs rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">+100 NaHCO<sub>3</sub></button>
+                <button type="button" id="btn-toggle-crrt" class="px-2.5 py-1 text-xs rounded bg-violet-500/15 text-violet-300 border border-violet-500/30">CRRT Simulator (Approx.)</button>
+                <button type="button" id="btn-int-loop" class="px-2.5 py-1 text-xs rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Loop Diuretic</button>
+                <button type="button" id="btn-int-acetaz" class="px-2.5 py-1 text-xs rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">Acetazolamide</button>
+                <button type="button" id="btn-toggle-mixer" class="px-2.5 py-1 text-xs rounded bg-[#1e232e] text-slate-300 border border-[#2a303e]">Custom Fluid &amp; Vent</button>
+              </div>
+              <div id="crrt-panel" class="hidden pt-2 border-t border-[#232834] grid grid-cols-3 gap-2 text-xs">
+                <div><label class="block text-[10px] text-slate-400">Dose mL/kg/h</label><input id="crrt-dose" type="number" step="5" min="10" max="60" value="25" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">Hrs</label><input id="crrt-hrs" type="number" step="2" min="2" max="72" value="12" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">Dial Na⁺</label><input id="crrt-na" type="number" step="1" min="125" max="155" value="140" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">Dial K⁺</label><input id="crrt-k" type="number" step="0.5" min="0" max="5" value="4.0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">Dial HCO₃⁻</label><input id="crrt-hco3" type="number" step="1" min="20" max="45" value="32" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">Dial Cl⁻</label><input id="crrt-cl" type="number" step="1" min="90" max="125" value="112" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <p class="col-span-3 text-[10px] text-violet-200/80 bg-violet-500/10 border border-violet-500/20 rounded px-2 py-1">Educational approximation only: single-compartment exponential equilibration with fixed clearance factors—not a clinically reliable predictor of CRRT electrolyte changes.</p>
+                <button id="btn-apply-crrt" type="button" class="col-span-3 py-1.5 text-xs font-bold rounded bg-violet-600 hover:bg-violet-500 text-white">Simulate CRRT Run (Approx.)</button>
+              </div>
+              <div id="custom-mixer-panel" class="hidden pt-2 border-t border-[#232834] space-y-2 text-xs">
+                <div class="grid grid-cols-3 gap-2">
+                  <select id="mix-preset" class="col-span-2 px-2 py-1 inp-dark">
+                    <option value="nacl">0.9% NaCl (154/154)</option><option value="rl">Ringer's Lactate</option><option value="plasmalyte">Plasma-Lyte 148</option><option value="alb5">5% Albumin</option><option value="nahco3">Isotonic NaHCO3</option><option value="custom">Custom</option>
+                  </select>
+                  <input id="mix-vol" type="number" step="0.25" min="0.25" max="6" value="1.0" class="px-2 py-1 font-mono-num inp-dark" title="Volume (L)" />
+                  <input id="mix-na" type="number" value="154" class="px-2 py-1 font-mono-num inp-dark" placeholder="Na" />
+                  <input id="mix-cl" type="number" value="154" class="px-2 py-1 font-mono-num inp-dark" placeholder="Cl" />
+                  <input id="mix-k" type="number" value="0" class="px-2 py-1 font-mono-num inp-dark" placeholder="K" />
+                  <input id="mix-alb" type="number" step="0.5" value="0" class="px-2 py-1 font-mono-num inp-dark" placeholder="Alb" />
+                  <button id="btn-apply-infusion" type="button" class="col-span-2 py-1 font-bold rounded bg-sky-600 text-white">Apply (ECF <span id="lbl-ecf-vol">14.0</span>L)</button>
+                </div>
+                <div class="flex items-center justify-between text-[11px]"><span>Minute Ventilation (V<sub>E</sub>)</span><span id="lbl-ve" class="font-mono-num text-amber-300">1.00&times;</span></div>
+                <input id="rng-ve" type="range" min="0.5" max="2.0" step="0.05" value="1.0" class="w-full" />
+              </div>
+            </div>
+          </details>
+
+          <!-- 5. Oxygenation, Temp, Hb, Age & Weight -->
+          <details class="panel-dark p-3.5">
+            <summary class="flex items-center justify-between text-xs font-bold text-white">
+              <span class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-[11px] font-bold">5</span>Oxygenation, Temp, Hb, Age &amp; Weight</span>
+              <span class="text-[11px] text-slate-400 font-normal">Expand &darr;</span>
+            </summary>
+            <div class="mt-3 pt-2.5 border-t border-[#232834] grid grid-cols-2 gap-2 text-xs">
+              <div><div class="flex justify-between mb-0.5"><label for="in-pao2">P<sub>a</sub>O<sub>2</sub></label><input id="in-pao2" type="number" step="1" min="20" max="600" value="95" class="w-14 px-1 py-0.5 font-mono-num text-right inp-dark" /></div><input id="rng-pao2" type="range" min="30" max="500" step="5" value="95" class="w-full" /></div>
+              <div><div class="flex justify-between mb-0.5"><label for="in-fio2">F<sub>i</sub>O<sub>2</sub> %</label><input id="in-fio2" type="number" step="1" min="21" max="100" value="21" class="w-14 px-1 py-0.5 font-mono-num text-right inp-dark" /></div><input id="rng-fio2" type="range" min="21" max="100" step="1" value="21" class="w-full" /></div>
+              <div><div class="flex justify-between mb-0.5"><label for="in-temp">Temp °C</label><input id="in-temp" type="number" step="0.1" min="28" max="42" value="37.0" class="w-14 px-1 py-0.5 font-mono-num text-right inp-dark" /></div><input id="rng-temp" type="range" min="28" max="42" step="0.5" value="37.0" class="w-full" /></div>
+              <div><div class="flex justify-between mb-0.5"><label for="in-hb">Hb g/dL</label><input id="in-hb" type="number" step="0.5" min="3" max="22" value="14.0" class="w-14 px-1 py-0.5 font-mono-num text-right inp-dark" /></div><input id="rng-hb" type="range" min="4" max="20" step="0.5" value="14.0" class="w-full" /></div>
+              <div><div class="flex justify-between mb-0.5"><label for="in-age">Age</label><input id="in-age" type="number" step="1" min="0" max="110" value="45" class="w-14 px-1 py-0.5 font-mono-num text-right inp-dark" /></div><input id="rng-age" type="range" min="0" max="100" step="1" value="45" class="w-full" /></div>
+              <div><div class="flex justify-between mb-0.5"><label for="in-weight">Wt (kg)</label><input id="in-weight" type="number" step="1" min="2" max="200" value="70" class="w-14 px-1 py-0.5 font-mono-num text-right inp-dark" /></div><input id="rng-weight" type="range" min="2" max="180" step="1" value="70" class="w-full" /></div>
+              <div><label class="block text-[10px] text-slate-400" for="in-baropress">Barom. P (mmHg)</label><input id="in-baropress" type="number" min="400" max="800" step="1" value="760" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+              <div><label class="block text-[10px] text-slate-400" for="in-rq">RQ (R)</label><input id="in-rq" type="number" min="0.6" max="1.2" step="0.05" value="0.8" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+              <div><label class="block text-[10px] text-slate-400" for="in-peep">PEEP (cmH₂O)</label><input id="in-peep" type="number" min="0" max="40" step="1" value="0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+              <div><label class="block text-[10px] text-slate-400" for="in-support">Support</label><select id="in-support" class="w-full px-1.5 py-1 inp-dark"><option value="none">Room air/O₂</option><option value="cpap">CPAP</option><option value="vent">Invasive</option></select></div>
+            </div>
+          </details>
+
+          <!-- 6. Osmolal Gap & Renal -->
+          <details class="panel-dark p-3.5">
+            <summary class="flex items-center justify-between text-xs font-bold text-white">
+              <span class="flex items-center gap-2"><span class="w-5 h-5 rounded bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-[11px] font-bold">6</span>Osmolal Gap &amp; Renal (UAG / UOG / NH₄⁺)</span>
+              <span class="text-[11px] text-slate-400 font-normal">Expand &darr;</span>
+            </summary>
+            <div class="mt-3 pt-2.5 border-t border-[#232834] space-y-2 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="block text-[10px] text-slate-400" for="in-agNormal">Normal AG (lab)</label><input id="in-agNormal" type="number" min="2" max="25" step="0.5" placeholder="Auto (pop)" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400" for="in-unh4">Direct U-NH₄⁺</label><input id="in-unh4" type="number" min="0" max="500" step="1" placeholder="Optional" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <div><label class="block text-[10px] text-slate-400">Glu</label><input id="in-glu" type="number" step="5" min="20" max="1500" value="95" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">BUN</label><input id="in-bun" type="number" step="1" min="2" max="200" value="14" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">EtOH</label><input id="in-etoh" type="number" step="5" min="0" max="600" value="0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">MeasOsm</label><input id="in-osm" type="number" step="1" min="200" max="500" value="290" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+              </div>
+              <div class="flex justify-between bg-[#0b0d11] px-2.5 py-1.5 rounded border border-[#232834]">
+                <span>Calc Osm: <strong id="out-osm-calc" class="font-mono-num text-white">290.3</strong></span>
+                <span>Gap: <strong id="out-osm-gap" class="font-mono-num">-0.3</strong></span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <div><label class="block text-[10px] text-slate-400">U Na⁺</label><input id="in-una" type="number" step="1" min="0" max="250" value="40" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">U K⁺</label><input id="in-uk" type="number" step="1" min="0" max="200" value="25" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">U Cl⁻</label><input id="in-ucl" type="number" step="1" min="0" max="250" value="60" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">U pH</label><input id="in-uph" type="number" step="0.1" min="4.5" max="8.5" value="6.0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">U Osm</label><input id="in-uosm" type="number" step="10" min="50" max="1200" value="450" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">U Urea</label><input id="in-uurea" type="number" step="20" min="50" max="2500" value="800" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label class="block text-[10px] text-slate-400">U Glu (mg/dL)</label><input id="in-uglu" type="number" step="50" min="0" max="10000" value="0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2 bg-[#0b0d11] px-2.5 py-1.5 rounded border border-[#232834]">
+                <span>UAG: <strong id="out-uag" class="font-mono-num text-white">+5.0</strong></span>
+                <span>UOG: <strong id="out-uog" class="font-mono-num text-white">34</strong></span>
+                <span id="out-uag-interp" class="text-[11px] text-emerald-300">Balanced</span>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- RIGHT CHARTS & INTERPRETATION (7 cols) -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="relative">
+            <div id="diag-integrated-card" aria-live="polite" class="panel-glow rounded-xl p-3 border-amber-500/30">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Integrated 6-Step HH + Steward Synthesis</span>
+                <span id="diag-confidence" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Balanced</span>
+              </div>
+              <p id="diag-integrated-text" class="text-xs text-slate-200 leading-relaxed"></p>
+            </div>
+            <div id="blind-overlay" class="hidden absolute inset-0 bg-black/50 backdrop-blur-[3px] rounded-xl flex items-center justify-center z-10">
+              <button id="btn-reveal-blind" type="button" class="px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 shadow-lg hover:bg-amber-400">Reveal Integrated Interpretation</button>
+            </div>
+          </div>
+
+          <!-- Visualization Card -->
+          <div id="viz-card" class="panel-dark overflow-hidden">
+            <div class="no-print flex flex-wrap items-center gap-1 px-4 py-2.5 bg-[#0f1218] border-b border-[#232834]" role="tablist">
+              <button type="button" data-viz="nomogram" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-active">Davenport Nomogram</button>
+              <button type="button" data-viz="components" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Component Breakdown</button>
+              <button type="button" data-viz="gamblegram" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Gamblegram</button>
+              <button type="button" data-viz="sensitivity" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Sensitivity Curves</button>
+              <button type="button" data-viz="serial" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Serial Tracker</button>
+              <button type="button" data-viz="equations" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Live Math &amp; Tests</button>
+            </div>
+
+            <!-- Classic Acid-Base Nomogram (Matching 12963.jpg) -->
+            <div id="viz-nomogram" class="p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Davenport Acid-Base Nomogram (pH / [H<sup>+</sup>] vs. [HCO<sub>3</sub><sup>&minus;</sup>] &amp; P<sub>CO2</sub> Isobars)</h3>
+                  <p class="text-[11px] text-slate-400">Hover to inspect coordinates; click anywhere to load (pH, PaCO<sub>2</sub>) in Lab Analyzer mode.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="nomo-hover-readout" type="button" title="Live cursor coordinates when hovering over the nomogram" class="text-[11px] font-mono-num px-2.5 py-1 rounded bg-[#0b0d11] border border-dashed border-[#2c3446] text-amber-300/90 hover:border-amber-400">Point: pH 7.40 | [H⁺] 40 | HCO₃ 24.5 | PCO₂ 40</button>
+                  <button id="btn-nomo-theme" type="button" class="px-2.5 py-1 text-[11px] font-semibold rounded inp-dark hover:border-amber-400">Theme: Dark</button>
+                </div>
+              </div>
+              <div id="nomo-wrap" class="bg-[#0d1016] rounded-lg p-2 border border-[#232834] transition-colors">
+                <canvas id="nomogram-canvas" width="760" height="470" class="w-full h-auto block cursor-crosshair"></canvas>
+              </div>
+            </div>
+
+            <!-- Component Breakdown -->
+            <div id="viz-components" class="hidden p-4 space-y-4">
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+                <div class="formula-card py-2 px-3"><div class="text-[10px] text-slate-400">Inorganic SID<sub>i</sub></div><div id="sf-sidi" class="font-mono-num font-bold text-slate-100 text-sm">36.0</div></div>
+                <div class="formula-card py-2 px-3"><div class="text-[10px] text-slate-400">Partial SID<sub>a</sub></div><div id="sf-sida" class="font-mono-num font-bold text-sky-400 text-sm">38.2</div></div>
+                <div class="formula-card py-2 px-3"><div class="text-[10px] text-slate-400">Effective SID<sub>e</sub></div><div id="sf-side" class="font-mono-num font-bold text-indigo-400 text-sm">38.2</div></div>
+                <div class="formula-card py-2 px-3"><div class="text-[10px] text-slate-400">Weak Acids [A<sup>&minus;</sup>]</div><div id="sf-atot" class="font-mono-num font-bold text-amber-400 text-sm">13.7</div></div>
+                <div class="formula-card py-2 px-3"><div class="text-[10px] text-slate-400">Strong Ion Gap</div><div id="sf-sig" class="font-mono-num font-bold text-rose-400 text-sm">0.0</div></div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Stewart–Figge–Fencl Quantitative Partitioning (mEq/L vs. Ref)</h3>
+                  <span class="text-[11px] text-slate-400">Negative = Acidifying &bull; Positive = Alkalinizing</span>
+                </div>
+                <div class="relative h-64"><canvas id="chart-components"></canvas></div>
+              </div>
+              <div class="overflow-x-auto border border-[#232834] rounded-lg">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-[#0f1218] text-slate-400 border-b border-[#232834]">
+                    <tr><th class="py-2 px-3">Component</th><th class="py-2 px-3 text-right">Current</th><th class="py-2 px-3 text-right">Ref</th><th class="py-2 px-3 text-right">SBE Effect</th><th class="py-2 px-3">Mechanism</th></tr>
+                  </thead>
+                  <tbody id="tbody-components" class="divide-y divide-[#1f2430] font-mono-num"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Gamblegram -->
+            <div id="viz-gamblegram" class="hidden p-4 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Plasma Electroneutrality Gamblegram</h3>
+                <div class="flex items-center gap-2 text-xs font-mono-num">
+                  <span class="px-2 py-1 rounded bg-sky-500/15 text-sky-300">SID<sub>a</sub>: <strong id="gamb-sida">38.2</strong></span>
+                  <span class="px-2 py-1 rounded bg-indigo-500/15 text-indigo-300">SID<sub>e</sub>: <strong id="gamb-side">38.2</strong></span>
+                  <span class="px-2 py-1 rounded bg-rose-500/15 text-rose-300">SIG: <strong id="gamb-sig">0.0</strong></span>
+                </div>
+              </div>
+              <div class="relative h-72"><canvas id="chart-gamblegram"></canvas></div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="formula-card"><div class="font-semibold text-slate-300">Apparent SID (SID<sub>a</sub>)</div><div class="font-mono-num font-bold text-sky-400 mt-1" id="gamb-sida-detail"></div></div>
+                <div class="formula-card"><div class="font-semibold text-slate-300">Effective SID (SID<sub>e</sub>)</div><div class="font-mono-num font-bold text-indigo-400 mt-1" id="gamb-side-detail"></div></div>
+                <div class="formula-card"><div class="font-semibold text-slate-300">Strong Ion Gap (SIG)</div><div class="font-mono-num font-bold text-rose-400 mt-1" id="gamb-sig-detail"></div></div>
+              </div>
+            </div>
+
+            <!-- Sensitivity Curves -->
+            <div id="viz-sensitivity" class="hidden p-4 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Steward Sensitivity Curve: pH vs. SID<sub>a</sub> Across P<sub>a</sub>CO<sub>2</sub> Isobars</h3>
+              <div class="relative h-80"><canvas id="chart-sensitivity"></canvas></div>
+            </div>
+
+            <!-- Serial Tracker -->
+            <div id="viz-serial" class="hidden p-4 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Serial ABG &amp; Steward Trend Tracker</h3>
+                <div class="flex items-center gap-2">
+                  <button id="btn-save-snapshot" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 hover:bg-sky-500/30">Save Snapshot (<span id="snapshot-count">0</span>)</button>
+                  <button id="btn-clear-snapshots" type="button" class="px-2.5 py-1 text-xs rounded inp-dark">Clear All</button>
+                </div>
+              </div>
+              <div class="relative h-56"><canvas id="chart-serial"></canvas></div>
+              <div class="overflow-x-auto border border-[#232834] rounded-lg">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-[#0f1218] text-slate-400 border-b border-[#232834]">
+                    <tr><th class="py-2 px-3"># / Event</th><th class="py-2 px-3 text-right">pH</th><th class="py-2 px-3 text-right">PaCO<sub>2</sub></th><th class="py-2 px-3 text-right">HCO<sub>3</sub><sup>&minus;</sup></th><th class="py-2 px-3 text-right">SBE</th><th class="py-2 px-3 text-right">Na/Cl</th><th class="py-2 px-3 text-right">SID<sub>a</sub></th><th class="py-2 px-3 text-right">SIG</th><th class="py-2 px-3 text-right">Lac</th></tr>
+                  </thead>
+                  <tbody id="tbody-serial" class="divide-y divide-[#1f2430] font-mono-num">
+                    <tr><td colspan="9" class="py-4 text-center text-slate-500 font-sans">No snapshots saved yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Live Math & Tests -->
+            <div id="viz-equations" class="hidden p-4 space-y-4 text-xs">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Live Substituted Equations (37°C Standard &amp; Temp-Corrected)</h3>
+                <button id="btn-run-selftest" type="button" class="px-2.5 py-1 text-xs font-bold rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950">Run Validation Suite</button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="equations-grid"></div>
+              <div id="selftest-results" class="hidden formula-card space-y-1.5"></div>
+            </div>
+          </div>
+
+
+          <div id="blind-hint" class="hidden text-[11px] text-amber-300 px-1">Quiz mode: HH, Steward and Pearls cards are hidden. <button type="button" id="btn-reveal-blind-2" class="underline font-semibold">Reveal</button></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div id="diag-hh-card" aria-live="polite" class="panel-dark p-3.5 transition-all">
+              <div class="flex items-center justify-between mb-1"><span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">6-Step Mixed HH</span><span class="text-[10px] px-2 py-0.5 rounded bg-[#1e232e] text-slate-300">Boston / SBE</span></div>
+              <div id="diag-hh-title" class="text-sm font-bold text-white">Normal</div>
+              <p id="diag-hh-detail" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+            </div>
+            <div id="diag-stewart-card" aria-live="polite" class="panel-dark p-3.5 border-sky-500/30 transition-all">
+              <div class="flex items-center justify-between mb-1"><span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Steward Physicochemical</span><span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">Mechanistic</span></div>
+              <div id="diag-stewart-title" class="text-sm font-bold text-white">Balanced</div>
+              <p id="diag-stewart-detail" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div id="clinical-pearls-card" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Bedside Clinical Pearls, Differentials &amp; Guardrails</span>
+              <span id="out-k-shift" class="text-[11px] font-medium text-amber-200">K⁺ shift: minimal</span>
+            </div>
+            <ul id="list-pearls" class="text-xs text-amber-100/90 space-y-1 list-disc list-inside"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible V3 Safeguards & Teaching Blocks -->
+      <section class="pt-2 space-y-3">
+        <div class="bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2 text-[11px] text-rose-200/90 flex flex-wrap items-center justify-between gap-2">
+          <span><strong>Educational &amp; Teaching Workbench:</strong> Not validated for standalone clinical decision-making; always verify with institutional lab references and clinical context.</span>
+        </div>
+        <div class="panel-dark p-3.5 border-amber-500/30 space-y-1.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Model Assumptions &amp; Clinical Safeguards</h2>
+          <div id="out-model-warnings" class="text-xs text-slate-300 space-y-1"></div>
+        </div>
+
+<details class="panel-dark overflow-hidden">
+          <summary class="px-4 py-3 bg-[#0f1218] border-b border-[#232834] flex justify-between items-center text-xs font-bold text-white">
+            <span>Block 2 &middot; Renal Acidification (FE<sub>HCO3</sub>), Tonicity &amp; Corrected Ca<sup>2+</sup></span><span class="text-slate-400 font-normal">Expand &darr;</span>
+          </summary>
+          <div class="p-4 space-y-3 text-xs">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+              <label>Urine HCO₃⁻<input id="v3-uhco3" type="number" min="0" max="500" step="1" placeholder="Optional" class="mt-1 w-full px-2 py-1 font-mono-num inp-dark"></label>
+              <label>Urine Cr<input id="v3-ucr" type="number" min="1" max="1000" step="1" placeholder="mg/dL" class="mt-1 w-full px-2 py-1 font-mono-num inp-dark"></label>
+              <label>Serum Cr<input id="v3-scr" type="number" min="0.1" max="30" step="0.1" placeholder="mg/dL" class="mt-1 w-full px-2 py-1 font-mono-num inp-dark"></label>
+              <label>Total Ca<input id="v3-tca" type="number" min="1" max="20" step="0.1" placeholder="mg/dL" class="mt-1 w-full px-2 py-1 font-mono-num inp-dark"></label>
+              <label>Na Factor<select id="v3-nafactor" class="mt-1 w-full px-2 py-1 inp-dark"><option value="1.6">1.6 / 100</option><option value="2.4">2.4 / 100</option></select></label>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="formula-card"><div class="font-semibold text-slate-400">Renal &amp; FE<sub>HCO3</sub></div><div id="v3-renal" class="text-slate-200 mt-1"></div><div id="v3-fehco3" class="text-slate-400 mt-1"></div></div>
+              <div class="formula-card"><div class="font-semibold text-slate-400">Tonicity &amp; Total Ca</div><div id="v3-tonicity" class="text-slate-200 mt-1"></div><div id="v3-electrolytes" class="text-slate-400 mt-1"></div></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="panel-dark overflow-hidden">
+          <summary class="px-4 py-3 bg-[#0f1218] border-b border-[#232834] flex justify-between items-center text-xs font-bold text-white">
+            <span>Block 3 &middot; Case-Based Teaching Vignettes &amp; Reasoning Quiz</span><span class="text-slate-400 font-normal">Expand &darr;</span>
+          </summary>
+          <div class="p-4 space-y-3 text-xs">
+            <div class="formula-card space-y-2">
+              <div class="text-[11px] text-slate-400">Select any of the 10 Triple-Disorder Cases from the left sidebar to load its labs and test your reasoning below.</div>
+              <p id="v3-case-stem" class="text-slate-200">Choose a vignette above to load its labs and test your interpretation.</p>
+              <textarea id="v3-answer" rows="2" class="w-full px-2 py-1.5 inp-dark" placeholder="Primary process, compensation, mixed disorders, likely mechanism..."></textarea>
+              <div class="flex gap-2">
+                <button id="v3-reveal" type="button" class="px-3 py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950">Reveal Explanation</button>
+                <button id="v3-hide" type="button" class="px-3 py-1.5 rounded-lg inp-dark">Hide</button>
+              </div>
+              <div id="v3-case-answer" class="hidden text-emerald-300 border-t border-[#232834] pt-2"></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="panel-dark overflow-hidden">
+          <summary class="px-4 py-3 bg-[#0f1218] border-b border-[#232834] flex justify-between items-center text-xs font-bold text-white">
+            <span>References &amp; Physiological Basis</span><span class="text-slate-400 font-normal">Expand &darr;</span>
+          </summary>
+          <ul class="p-4 space-y-1.5 text-xs text-slate-300 list-disc list-inside">
+            <li><strong>Steward Physicochemical Model:</strong> Stewart PA. <em>Modern quantitative acid-base chemistry.</em> Can J Physiol Pharmacol. 1983;61(12):1444–1461.</li>
+            <li><strong>Weak-Acid Charge (Albumin &amp; Phosphate):</strong> Figge J, Rossing TH, Fencl V. <em>The role of serum proteins in acid-base equilibria.</em> J Lab Clin Med. 1991 &amp; 1992; Figge J et al. Crit Care Med. 1998 (AG albumin correction).</li>
+            <li><strong>Fencl–Story–Figge Bedside Partitioning:</strong> Story DA, Morimatsu H, Bellomo R. <em>Strong ions, weak acids and base excess: a simplified Fencl–Stewart approach.</em> Br J Anaesth. 2004;92(1):54–60.</li>
+            <li><strong>Winter's Formula &amp; Compensation:</strong> Albert MS, Dell RB, Winters RW. <em>Quantitative displacement of acid-base equilibrium in metabolic acidosis.</em> Ann Intern Med. 1967;66(2):312–322.</li>
+            <li><strong>Δ/Δ Screening Caveats:</strong> Rastegar A. <em>Use of the ΔAG/ΔHCO₃⁻ ratio in the diagnosis of mixed acid-base disorders.</em> J Am Soc Nephrol. 2007 (non-1:1 buffering, space of distribution, and undefined ratio when HCO₃⁻ ≥ reference).</li>
+          </ul>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    if (typeof Chart !== 'undefined') { Chart.defaults.color = '#94a3b8'; Chart.defaults.borderColor = '#232834'; }
+
+    const POPULATIONS = {
+      adult:     { label: 'Adult', pco2Ref: 40, pco2Range: [35, 45], hco3Ref: 24.5, hco3Range: [22, 26], naRef: 140, clRef: 104, albRef: 4.2, phosRef: 3.4, defWt: 70, agBase: 12 },
+      pregnancy: { label: 'Pregnancy', pco2Ref: 30, pco2Range: [27, 32], hco3Ref: 20.0, hco3Range: [18, 22], naRef: 137, clRef: 106, albRef: 3.3, phosRef: 3.4, defWt: 72, agBase: 12 },
+      pediatric: { label: 'Pediatric', pco2Ref: 38, pco2Range: [34, 42], hco3Ref: 22.0, hco3Range: [20, 24], naRef: 138, clRef: 104, albRef: 4.2, phosRef: 4.8, defWt: 25, agBase: 12 },
+      neonate:   { label: 'Neonate', pco2Ref: 35, pco2Range: [30, 40], hco3Ref: 20.5, hco3Range: [18, 23], naRef: 138, clRef: 105, albRef: 3.5, phosRef: 6.0, defWt: 3.5, agBase: 12 }
+    };
+
+    const CL_REF = 104.0; // reference chloride for the Fencl–Story Cl⁻ term and for SIG calibration
+    const NORMAL = {
+      pco2: 40.0, pao2: 95.0, fio2: 21.0, temp: 37.0, hb: 14.0, age: 45, weight: 70.0,
+      na: 140.0, k: 4.0, ca: 2.2, mg: 1.5, cl: 104.0, lac: 1.2, uma: 0.0,
+      alb_gdl: 4.2, phos_mgdl: 3.4, ph: 7.40, meas_hco3: null, agNormal: null, baropress: 760, rq: 0.8, peep: 0, support: 'none', unh4: null,
+      glu: 95, bun: 14, etoh: 0, osm_meas: 290,
+      una: 40, uk: 25, ucl: 60, uph: 6.0, uosm: 450, uurea: 800, uglu: 0
+    };
+
+    const state = {
+      mode: 'sim', population: 'adult', sampleType: 'abg', unit: 'us', divUnit: 'meq', viz: 'nomogram', nomoTheme: 'dark',
+      blind: false, baseline: null, basePco2ForVe: 40.0, lastEvent: 'Manual', snapshots: [], ...NORMAL
+    };
+
+    let chartComponents = null, chartGamblegram = null, chartSensitivity = null, chartSerial = null;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion && typeof Chart !== 'undefined' && Chart.defaults) Chart.defaults.animation = false;
+    const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const SNAP_NUM = ['ph', 'pco2', 'hco3', 'sbe', 'na', 'cl', 'sida', 'sig', 'lac'];
+    function pickPersistState(st) {
+      const o = {};
+      Object.keys(NORMAL).forEach(k => { if (st[k] === null || typeof st[k] === 'number' || k === 'support') o[k] = st[k]; });
+      ['population', 'mode', 'sampleType', 'lastEvent'].forEach(k => { o[k] = st[k]; });
+      o.snapshots = (st.snapshots || []).slice(-25);
+      return o;
+    }
+    // Validates anything coming from localStorage or a share link: unknown keys, wrong types and bad enum values are dropped.
+    function sanitizeImportedState(raw) {
+      const out = {}; if (!raw || typeof raw !== 'object') return out;
+      Object.keys(NORMAL).forEach(k => {
+        const v = raw[k];
+        if (k === 'support') { if (['none', 'cpap', 'vent'].includes(v)) out.support = v; }
+        else if (NORMAL[k] === null) { if (v === null || (typeof v === 'number' && Number.isFinite(v))) out[k] = v; }
+        else if (typeof NORMAL[k] === 'number') { if (typeof v === 'number' && Number.isFinite(v)) out[k] = v; }
+      });
+      if (Object.prototype.hasOwnProperty.call(POPULATIONS, raw.population)) out.population = raw.population;
+      if (['sim', 'lab'].includes(raw.mode)) out.mode = raw.mode;
+      if (['abg', 'vbg'].includes(raw.sampleType)) out.sampleType = raw.sampleType;
+      if (typeof raw.lastEvent === 'string') out.lastEvent = raw.lastEvent.slice(0, 60);
+      if (Array.isArray(raw.snapshots)) out.snapshots = raw.snapshots.slice(-25).filter(sn => sn && SNAP_NUM.every(k => typeof sn[k] === 'number' && Number.isFinite(sn[k]))).map(sn => ({ time: String(sn.time ?? '').slice(0, 12), event: String(sn.event ?? '').slice(0, 80), ...Object.fromEntries(SNAP_NUM.map(k => [k, sn[k]])) }));
+      return out;
+    }
+    let rafRenderId = null;
+    function scheduleRender() { if (rafRenderId) return; rafRenderId = requestAnimationFrame(() => { rafRenderId = null; renderAll(); }); }
+
+    function calcHCO3_37(ph37, pco2_37) { return 0.0307 * pco2_37 * Math.pow(10, ph37 - 6.10); }
+    function calcPH37fromHCO3(hco3, pco2_37) { return 6.10 + Math.log10(Math.max(0.5, hco3) / (0.0307 * Math.max(5, pco2_37))); }
+    function calcPatientTempValues(ph37, pco2_37, tempC) { const dT = tempC - 37.0; return { phT: ph37 - 0.015 * dT, pco2T: pco2_37 * Math.pow(10, 0.019 * dT) }; }
+    function calcAlbCharge(ph, alb_gL) { return Math.max(0, alb_gL * (0.123 * ph - 0.631)); }
+    function calcPhosCharge(ph, phos_mmolL) { return Math.max(0, phos_mmolL * (0.309 * ph - 0.469)); }
+    // Baseline unmeasured-ion offset: raw (SIDa − SIDe) of a normal adult (Na 140, K 4, iCa 2.2, iMg 1.5, Cl 104, Lac 1.2, pH 7.40, PCO2 40, Alb 4.2, Phos 3.4).
+    // Subtracted so that a normal patient has SIG ≈ 0 (counting only ionised Ca/Mg leaves ~4 mEq/L of baseline imbalance).
+    const SIG_OFFSET = (() => { const sida = (140 + 4 + 2.2 + 1.5) - (CL_REF + 1.2); return sida - (calcHCO3_37(7.40, 40) + calcAlbCharge(7.40, 42) + calcPhosCharge(7.40, 3.4 / 3.097)); })();
+
+    function solveStewardPH37(sida, uma, pco2_37, alb_gL, phos_mmolL) {
+      const sidNet = sida - uma, kw37 = 4.4e-14;
+      function netCharge(ph) {
+        const h_mol = Math.pow(10, -ph);
+        return sidNet + h_mol * 1000 - (kw37 / h_mol) * 1000 - calcHCO3_37(ph, pco2_37) - calcAlbCharge(ph, alb_gL) - calcPhosCharge(ph, phos_mmolL);
+      }
+      let lo = 6.0, hi = 8.5;
+      for (let i = 0; i < 60; i++) { const mid = 0.5 * (lo + hi); if (netCharge(mid) > 0) lo = mid; else hi = mid; }
+      return 0.5 * (lo + hi);
+    }
+
+    function sanitizeState(st) {
+      const clamped = [];
+      const clamp = (label, v, lo, hi, def) => {
+        if (!Number.isFinite(v)) { clamped.push({ label, entered: 'invalid', used: def, lo, hi }); return def; }
+        if (v < lo || v > hi) { const used = Math.min(hi, Math.max(lo, v)); clamped.push({ label, entered: v, used, lo, hi }); return used; }
+        return v;
+      };
+      st.pco2 = clamp('PaCO₂', st.pco2, 5, 180, 40); st.pao2 = clamp('PaO₂', st.pao2, 20, 700, 95); st.fio2 = clamp('FiO₂', st.fio2, 21, 100, 21);
+      st.temp = clamp('Temp', st.temp, 25, 44, 37); st.hb = clamp('Hb', st.hb, 2, 25, 14); st.weight = clamp('Weight', st.weight, 1, 300, 70);
+      st.na = clamp('Na⁺', st.na, 90, 190, 140); st.cl = clamp('Cl⁻', st.cl, 50, 160, CL_REF); st.k = clamp('K⁺', st.k, 1, 12, 4);
+      st.lac = clamp('Lactate', st.lac, 0, 40, 1.2); st.ca = clamp('iCa²⁺', st.ca, 0.2, 8, 2.2); st.mg = clamp('iMg²⁺', st.mg, 0.1, 10, 1.5);
+      st.alb_gdl = clamp('Albumin', st.alb_gdl, 0.3, 8, 4.2); st.phos_mgdl = clamp('Phosphate', st.phos_mgdl, 0.3, 20, 3.4);
+      st.ph = clamp('pH', st.ph, 6.4, 8.0, 7.40);
+      st.glu = clamp('Glucose', st.glu ?? 95, 10, 2500, 95);
+      st.bun = clamp('BUN', st.bun ?? 14, 1, 250, 14);
+      st.etoh = clamp('Ethanol', st.etoh ?? 0, 0, 800, 0);
+      st.osm_meas = clamp('Meas Osm', st.osm_meas ?? 290, 150, 600, 290);
+      st.una = clamp('U-Na⁺', st.una ?? 40, 0, 300, 40);
+      st.uk = clamp('U-K⁺', st.uk ?? 25, 0, 250, 25);
+      st.ucl = clamp('U-Cl⁻', st.ucl ?? 60, 0, 300, 60);
+      st.uph = clamp('U-pH', st.uph ?? 6.0, 4.0, 9.0, 6.0);
+      st.uosm = clamp('U-Osm', st.uosm ?? 450, 50, 1400, 450);
+      st.uurea = clamp('U-Urea', st.uurea ?? 800, 10, 3000, 800);
+      st.uglu = clamp('U-Glucose', st.uglu ?? 0, 0, 10000, 0);
+      st.baropress = clamp('Barom P', st.baropress ?? 760, 350, 850, 760);
+      st.rq = clamp('RQ', st.rq ?? 0.8, 0.5, 1.3, 0.8);
+      st.peep = clamp('PEEP', st.peep ?? 0, 0, 45, 0);
+      if (st.meas_hco3 !== null && st.meas_hco3 !== undefined) st.meas_hco3 = clamp('Lab HCO₃⁻', st.meas_hco3, 1, 70, 24);
+      if (st.agNormal !== null && st.agNormal !== undefined) st.agNormal = clamp('Normal AG', st.agNormal, 1, 30, 12);
+      if (st.unh4 !== null && st.unh4 !== undefined) st.unh4 = clamp('U-NH₄⁺', st.unh4, 0, 600, 40);
+      st._clamped = clamped;
+    }
+
+    function computeAll(customState = state) {
+      sanitizeState(customState);
+      const pop = POPULATIONS[customState.population];
+      const alb_gL = customState.alb_gdl * 10.0, phos_mmolL = customState.phos_mgdl / 3.097;
+      const isVBG = customState.sampleType === 'vbg';
+      const pco2_37 = (customState.mode === 'lab' && isVBG) ? Math.max(10, customState.pco2 - 4.0) : customState.pco2;
+      const sida = (customState.na + customState.k + customState.ca + customState.mg) - (customState.cl + customState.lac);
+      const sidi = (customState.na + customState.k) - customState.cl;
+      const sigOffset = SIG_OFFSET;
+      const ph = customState.mode === 'sim' ? solveStewardPH37(sida - sigOffset, customState.uma, pco2_37, alb_gL, phos_mmolL) : (isVBG ? customState.ph + 0.03 : customState.ph);
+      const { phT, pco2T } = calcPatientTempValues(ph, pco2_37, customState.temp);
+      const h_nmol = Math.pow(10, 9 - ph), hco3 = (customState.mode === 'lab' && isVBG) ? calcHCO3_37(customState.ph, customState.pco2) : calcHCO3_37(ph, pco2_37);
+      const artHco3 = calcHCO3_37(ph, pco2_37), bePh = (customState.mode === 'lab' && isVBG) ? customState.ph : ph;
+      const albCharge = calcAlbCharge(ph, alb_gL), phosCharge = calcPhosCharge(ph, phos_mmolL), atot = albCharge + phosCharge;
+      const side = hco3 + atot, sig = sida - sigOffset - side;
+      const sbe = 0.9287 * (hco3 - 24.4 + 14.83 * (bePh - 7.40));
+      const beWholeBlood = (1 - 0.014 * customState.hb) * (hco3 - 24.4 + (7.7 + 1.43 * customState.hb) * (bePh - 7.40));
+      // Use entered BMP HCO3- for Traditional AG/Delta-Delta when provided in Lab mode; keep HH HCO3- for Stewart SIDe
+      const tradHco3 = (customState.mode === 'lab' && Number.isFinite(customState.meas_hco3)) ? customState.meas_hco3 : hco3;
+      const ag = customState.na - (customState.cl + tradHco3), agCorr = ag + 2.5 * (4.0 - customState.alb_gdl);
+      const agBase = Number.isFinite(customState.agNormal) ? customState.agNormal : pop.agBase;
+      let deltaDelta = null, deltaDeltaText = '—';
+      if (agCorr > agBase + 2 && (pop.hco3Ref - tradHco3) >= 2.0) {
+        deltaDelta = (agCorr - agBase) / (pop.hco3Ref - tradHco3);
+        deltaDeltaText = deltaDelta.toFixed(2);
+      } else if (agCorr > agBase + 2 && (pop.hco3Ref - tradHco3) <= 0) {
+        deltaDeltaText = 'N/A (HCO₃⁻ ≥ Ref)';
+      } else if (agCorr > agBase + 2) {
+        deltaDeltaText = '>2 (HAGMA+Alk)';
+      }
+      const calcOsm = 2 * customState.na + customState.glu / 18.0 + customState.bun / 2.8 + customState.etoh / 4.6;
+      const osmGap = customState.osm_meas - calcOsm, uag = customState.una + customState.uk - customState.ucl;
+      const uog = customState.uosm - (2 * (customState.una + customState.uk) + customState.uurea / 2.8 + (customState.uglu || 0) / 18.0);
+      const fio2Frac = customState.fio2 / 100.0, bp = customState.baropress || 760, rq = customState.rq || 0.8;
+      const pfRatio = isVBG ? null : customState.pao2 / fio2Frac;
+      const aaGrad = isVBG ? null : (fio2Frac * (bp - 47) - pco2_37 / rq) - customState.pao2;
+      const expAa = customState.age / 4.0 + 4.0;
+      const refPh = calcPH37fromHCO3(pop.hco3Ref, pop.pco2Ref), sbeRef = 0.9287 * (pop.hco3Ref - 24.4 + 14.83 * (refPh - 7.40));
+      const effWater = 0.25 * (customState.na - pop.naRef), clCorr = customState.cl * (pop.naRef / customState.na), effCl = pop.clRef - clCorr;
+      const kEff = customState.k - 4.0, divEff = (customState.ca - 2.2) + (customState.mg - 1.5), effCations = kEff + divEff, effLac = -(customState.lac - 1.2);
+      const effAlb = (pop.albRef * 10.0 - alb_gL) * 0.2792, effPhos = (pop.phosRef / 3.097 - phos_mmolL) * 1.8176, effSIG = -sig;
+      const netMetabolic = effWater + effCl + effCations + effLac + effAlb + effPhos + effSIG, sbeResidual = (sbe - sbeRef) - netMetabolic;
+      const ecfVol = Math.max(0.7, 0.20 * customState.weight);
+      return { ph, phT, pco2T, effPco2: pco2_37, clamped: customState._clamped || [], h_nmol, hco3, artHco3, tradHco3, sbe, sbeRef, beWholeBlood, ag, agCorr, agBase, sigOffset, deltaDelta, deltaDeltaText, calcOsm, osmGap, uag, uog, pfRatio, aaGrad, expAa, ecfVol, pop, isVBG, sida, sidi, side, sig, alb_gL, phos_mmolL, albCharge, phosCharge, atot, clCorr, effWater, effCl, kEff, divEff, effCations, effLac, effAlb, effPhos, effSIG, netMetabolic, sbeResidual };
+    }
+
+    function interpretHH(d) {
+      const { ph, effPco2: pco2, tradHco3: hco3, sbe, sbeRef = 0, agCorr, deltaDelta, pop, isVBG } = d, findings = [];
+      const sbeDelta = sbe - sbeRef;
+      let status = (isVBG ? 'VBG Screen: ' : '') + (ph < 7.35 ? 'Acidemia' : (ph > 7.45 ? 'Alkalemia' : 'Normal pH'));
+      if (isVBG) findings.push('VBG screening estimate (fixed +0.03 pH / −4 mmHg PCO₂ offsets): cannot establish definitive individual-patient respiratory compensation; confirm with ABG.');
+      const agBase = Number.isFinite(d.agBase) ? d.agBase : pop.agBase;
+      const hasHighAG = d.agCorr > agBase + 4.0;
+      const hasHighSIGOnly = !hasHighAG && d.sig > 4.0;
+      const highGap = hasHighAG || d.sig > 4.0;
+      const highPco2 = pco2 > pop.pco2Range[1], lowPco2 = pco2 < pop.pco2Range[0];
+      const respAcidExplains = highPco2 && !highGap && hco3 >= (pop.hco3Ref + 0.1 * (pco2 - pop.pco2Ref) - 2.0) && hco3 <= (pop.hco3Ref + 0.35 * (pco2 - pop.pco2Ref) + 2.0);
+      const respAlkExplains = lowPco2 && !highGap && ph > 7.40 && hco3 >= (pop.hco3Ref - 0.5 * (pop.pco2Ref - pco2) - 2.0) && hco3 <= (pop.hco3Ref - 0.2 * (pop.pco2Ref - pco2) + 2.0);
+      const hasMetAcid = (!respAcidExplains && !respAlkExplains && sbeDelta < -2.0) || highGap;
+      const hasMetAlk = !respAcidExplains && !respAlkExplains && sbeDelta > 2.0;
+      const possibleOpposingAlk = !hasMetAlk && highGap && sbeDelta >= -2.0;
+      if (ph >= 7.35 && ph <= 7.45 && (hasMetAcid || hasMetAlk || highPco2 || lowPco2)) { status = (isVBG ? 'VBG Screen: ' : '') + 'Normal pH (Compensated / Mixed)'; findings.push('Normal pH with abnormal PCO₂/SBE suggests compensation or opposing mixed disorders.'); }
+      let compStatus = '';
+      const evalBand = (val, lo, hi, unit) => {
+        if (val < lo) return `Outside expected range (${(lo - val).toFixed(1)} ${unit} below)`;
+        if (val > hi) return `Outside expected range (${(val - hi).toFixed(1)} ${unit} above)`;
+        const edge = Math.min(val - lo, hi - val);
+        return edge <= 0.25 * (hi - lo) ? `Borderline (${edge.toFixed(1)} ${unit} from boundary; additional disorder not excluded)` : `Appropriate (${edge.toFixed(1)} ${unit} inside band)`;
+      };
+      if (hasMetAcid && !hasMetAlk && hco3 <= pop.hco3Range[1]) {
+        const wLow = 1.5 * hco3 + 6, wHigh = 1.5 * hco3 + 10;
+        compStatus = evalBand(pco2, wLow, wHigh, 'mmHg');
+        findings.push(`Consistent with metabolic acidosis (SBE ${sbe.toFixed(1)}, AG_corr ${agCorr.toFixed(1)}). Winter's PaCO₂: ${wLow.toFixed(0)}–${wHigh.toFixed(0)} mmHg [${compStatus}].`);
+        if (pco2 > wHigh) findings.push(isVBG ? 'Apparent PCO₂ above Winter’s range (unconfirmed on VBG).' : 'Concurrent respiratory acidosis.'); else if (pco2 < wLow) findings.push(isVBG ? 'Apparent PCO₂ below Winter’s range (unconfirmed on VBG).' : 'Concurrent respiratory alkalosis.');
+      } else if (hasMetAcid) {
+        findings.push(`Mixed high-AG/SIG metabolic acidosis with opposing metabolic alkalosis (AG_corr ${agCorr.toFixed(1)}, SBE ${sbe >= 0 ? '+' : ''}${sbe.toFixed(1)}): Winter's formula withheld because net HCO₃⁻ is elevated.`);
+      }
+      if (hasMetAlk) {
+        const expPco2 = pop.pco2Ref + 0.7 * (hco3 - pop.hco3Ref);
+        compStatus = evalBand(pco2, expPco2 - 5, expPco2 + 5, 'mmHg');
+        findings.push(`Consistent with metabolic alkalosis (SBE +${sbe.toFixed(1)}). Expected PaCO₂ ≈ ${expPco2.toFixed(0)} ± 5 mmHg [${compStatus}].`);
+        if (pco2 > expPco2 + 5) findings.push(isVBG ? 'Apparent PCO₂ above expected range (unconfirmed on VBG).' : 'Concurrent respiratory acidosis.'); else if (pco2 < expPco2 - 5) findings.push(isVBG ? 'Apparent PCO₂ below expected range (unconfirmed on VBG).' : 'Concurrent respiratory alkalosis.');
+      } else if (possibleOpposingAlk) {
+        findings.push(`Possible opposing alkalinizing process / mixed metabolic alkalosis (SBE ${sbe >= 0 ? '+' : ''}${sbe.toFixed(1)} despite elevated AG/SIG).`);
+      }
+      if (hasHighSIGOnly && sbeDelta >= -2.0) {
+        findings.push(`Elevated baseline-adjusted SIG (${d.sig.toFixed(1)} mEq/L) with discordant/normal conventional AG (${d.agCorr.toFixed(1)}).`);
+      }
+      if (highPco2 && !hasMetAcid) {
+        const acuteHco3 = pop.hco3Ref + 0.1 * (pco2 - pop.pco2Ref), chronicHco3 = pop.hco3Ref + 0.35 * (pco2 - pop.pco2Ref);
+        if (hco3 < acuteHco3 - 2) findings.push(`Respiratory acidosis with lower-than-acute HCO₃⁻ (${evalBand(hco3, acuteHco3 - 2, chronicHco3 + 2, 'mmol/L')}) → concurrent metabolic acidosis.`);
+        else if (hco3 <= acuteHco3 + 2) findings.push(`Compatible with acute respiratory acidosis compensation (expected HCO₃⁻ ≈ ${acuteHco3.toFixed(1)}; additional metabolic disorder not excluded).`);
+        else if (hco3 <= chronicHco3 + 2) findings.push(`Compatible with chronic respiratory acidosis compensation (expected HCO₃⁻ ≈ ${chronicHco3.toFixed(1)}; additional metabolic disorder not excluded).`);
+        else findings.push(`Respiratory acidosis with HCO₃⁻ above chronic compensation → concurrent metabolic alkalosis.`);
+      }
+      if (lowPco2 && !hasMetAlk && !hasMetAcid) {
+        const acuteHco3 = pop.hco3Ref - 0.2 * (pop.pco2Ref - pco2), chronicHco3 = pop.hco3Ref - 0.5 * (pop.pco2Ref - pco2);
+        if (hco3 > acuteHco3 + 2) findings.push(`Respiratory alkalosis with higher-than-acute HCO₃⁻ → concurrent metabolic alkalosis.`);
+        else if (hco3 >= acuteHco3 - 2) findings.push(`Compatible with acute respiratory alkalosis compensation (expected HCO₃⁻ ≈ ${acuteHco3.toFixed(1)}; additional metabolic disorder not excluded).`);
+        else if (hco3 >= chronicHco3 - 2) findings.push(`Compatible with chronic respiratory alkalosis compensation (expected HCO₃⁻ ≈ ${chronicHco3.toFixed(1)}; additional metabolic disorder not excluded).`);
+        else findings.push(`Respiratory alkalosis with HCO₃⁻ below chronic compensation → concurrent metabolic acidosis.`);
+      }
+      if (deltaDelta === null && String(d.deltaDeltaText).startsWith('>2')) findings.push('Δ/Δ > 2 (HCO₃⁻ fall < 2 mmol/L despite raised AG_corr): suggests HAGMA + metabolic alkalosis.');
+      if (deltaDelta !== null) {
+        if (deltaDelta < 0.4) findings.push(`Δ/Δ = ${deltaDelta.toFixed(2)} (screening heuristic): favors hyperchloremic NAGMA.`);
+        else if (deltaDelta < 0.8) findings.push(`Δ/Δ = ${deltaDelta.toFixed(2)} (screening heuristic): suggests mixed HAGMA + NAGMA.`);
+        else if (deltaDelta <= 2.0) findings.push(`Δ/Δ = ${deltaDelta.toFixed(2)} (screening heuristic): compatible with pure HAGMA.`);
+        else findings.push(`Δ/Δ = ${deltaDelta.toFixed(2)} (screening heuristic): suggests HAGMA + concurrent metabolic alkalosis.`);
+      }
+      if (findings.length === 0) return { title: `Normal (${pop.label})`, detail: `pH, PaCO₂, and SBE are within ${pop.label.toLowerCase()} limits.` };
+      return { title: status, detail: findings.join(' ') };
+    }
+
+    function interpretStewart(d) {
+      const { pop, tradHco3: hco3, sbe, sbeRef = 0 } = d, drivers = [];
+      const sbeDelta = sbe - sbeRef, agBase = Number.isFinite(d.agBase) ? d.agBase : pop.agBase;
+      const highGap = d.agCorr > agBase + 4.0 || d.sig > 4.0;
+      const hasMetAcid = sbeDelta < -2.0 || highGap, hasMetAlk = sbeDelta > 2.0;
+      if (hasMetAcid && !hasMetAlk && hco3 <= pop.hco3Range[1]) {
+        const wLow = 1.5 * hco3 + 6, wHigh = 1.5 * hco3 + 10;
+        if (d.effPco2 > wHigh) drivers.push(`Concurrent respiratory acidosis (PaCO₂ ${d.effPco2.toFixed(0)} > Winter’s ${wHigh.toFixed(0)})`);
+        else if (d.effPco2 < wLow) drivers.push(`Concurrent respiratory alkalosis (PaCO₂ ${d.effPco2.toFixed(0)} < Winter’s ${wLow.toFixed(0)})`);
+        else if (d.effPco2 < pop.pco2Range[0] || d.effPco2 > pop.pco2Range[1]) drivers.push(`Appropriate respiratory compensation (PaCO₂ ${d.effPco2.toFixed(0)})`);
+      } else if (hasMetAlk && !hasMetAcid) {
+        const expPco2 = pop.pco2Ref + 0.7 * (hco3 - pop.hco3Ref);
+        if (d.effPco2 > expPco2 + 5) drivers.push(`Concurrent respiratory acidosis (↑PaCO₂ ${d.effPco2.toFixed(0)})`);
+        else if (d.effPco2 < expPco2 - 5) drivers.push(`Concurrent respiratory alkalosis (↓PaCO₂ ${d.effPco2.toFixed(0)})`);
+        else if (d.effPco2 > pop.pco2Range[1]) drivers.push(`Appropriate respiratory compensation (PaCO₂ ${d.effPco2.toFixed(0)})`);
+      } else {
+        if (d.effPco2 > pop.pco2Range[1]) drivers.push(`Respiratory acidosis (↑PaCO₂ ${d.effPco2.toFixed(0)})`);
+        else if (d.effPco2 < pop.pco2Range[0]) drivers.push(`Respiratory alkalosis (↓PaCO₂ ${d.effPco2.toFixed(0)})`);
+      }
+      if (d.effCl < -2) drivers.push(`Hyperchloremic acidosis (${d.effCl.toFixed(1)})`);
+      else if (d.effCl > 2) drivers.push(`Hypochloremic alkalosis (+${d.effCl.toFixed(1)})`);
+      if (d.effWater < -2) drivers.push(`Hyponatremic acidosis (${d.effWater.toFixed(1)})`);
+      else if (d.effWater > 2) drivers.push(`Hypernatremic alkalosis (+${d.effWater.toFixed(1)})`);
+      const { kEff = 0, divEff = 0 } = d;
+      if (Math.abs(kEff) > 1.2) drivers.push(`K⁺ effect (${kEff >= 0 ? '+' : ''}${kEff.toFixed(1)})`);
+      if (divEff > 1.5) drivers.push(`Divalent cation alkalosis (+${divEff.toFixed(1)} Ca²⁺/Mg²⁺)`);
+      else if (divEff < -1.5) drivers.push(`Divalent cation acidosis (${divEff.toFixed(1)} Ca²⁺/Mg²⁺)`);
+      if (d.effLac < -1.5) drivers.push(`Lactic acidosis (${d.effLac.toFixed(1)})`);
+      if (d.effSIG < -2) drivers.push(`High SIG / unmeasured anions (${d.effSIG.toFixed(1)})`);
+      else if (d.effSIG > 2) drivers.push(`Low SIG / unmeasured cations (+${d.effSIG.toFixed(1)})`);
+      if (d.effAlb > 1.5) drivers.push(`Hypoalbuminemic alkalosis (+${d.effAlb.toFixed(1)})`);
+      else if (d.effAlb < -1.5) drivers.push(`Hyperalbuminemic acidosis (${d.effAlb.toFixed(1)})`);
+      if (d.effPhos < -1.0) drivers.push(`Hyperphosphatemic acidosis (${d.effPhos.toFixed(1)})`);
+      if (drivers.length === 0) return { title: `Balanced (${pop.label})`, detail: 'PaCO₂, SIDₐ, Aₜₒₜ, and SIG are within population reference ranges.' };
+      const hasAcid = drivers.some(x => x.includes('acidosis')), hasAlk = drivers.some(x => x.includes('alkalosis'));
+      return { title: (hasAcid && hasAlk) ? `Mixed Disorder (${drivers.length} drivers)` : `${drivers.length} Active Steward Driver${drivers.length > 1 ? 's' : ''}`, detail: drivers.join(' • ') + '.' };
+    }
+
+    // Classic Acid-Base Nomogram (Matching 12963.jpg exactly: pH 7.0-7.8, [H+] 100-20, HCO3 0-60, 6 shaded bands, PCO2 isobars 10-120)
+    function drawClassicNomogram(d) {
+      const canvas = document.getElementById('nomogram-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = 760, H = 470, dpr = Math.min(3, window.devicePixelRatio || 1);
+      if (canvas.width !== W * dpr) { canvas.width = W * dpr; canvas.height = H * dpr; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const pad = { l: 58, r: 42, t: 48, b: 48 };
+      const pw = W - pad.l - pad.r, phH = H - pad.t - pad.b;
+
+      const xOf = (pH) => pad.l + ((pH - 7.0) / 0.8) * pw;
+      const yOf = (hco3) => pad.t + (1 - hco3 / 60.0) * phH;
+
+      const isDark = state.nomoTheme === 'dark';
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = isDark ? '#0d1016' : '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = isDark ? '#1e2433' : '#cbd5e1'; ctx.lineWidth = 1;
+      for (let p = 7.0; p <= 7.801; p += 0.05) {
+        const x = xOf(p); ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + phH); ctx.stroke();
+      }
+      for (let h = 0; h <= 60; h += 4) {
+        const y = yOf(h); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      }
+
+      // 6 Equation-Derived Compensation Bands
+      function drawBand(upperPts, lowerPts, fill, stroke) {
+        ctx.fillStyle = fill; ctx.beginPath();
+        upperPts.forEach(([p, h], i) => i === 0 ? ctx.moveTo(xOf(p), yOf(h)) : ctx.lineTo(xOf(p), yOf(h)));
+        for (let i = lowerPts.length - 1; i >= 0; i--) ctx.lineTo(xOf(lowerPts[i][0]), yOf(lowerPts[i][1]));
+        ctx.closePath(); ctx.fill();
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+      }
+      const bandColor = isDark ? 'rgba(56, 189, 248, 0.22)' : 'rgba(29, 111, 184, 0.65)';
+      const bandEdge = isDark ? 'rgba(56, 189, 248, 0.45)' : 'rgba(29, 111, 184, 0.9)';
+      const phFrom = (h, pco2) => 6.10 + Math.log10(Math.max(0.5, h) / (0.0307 * pco2));
+
+      // 1. Metabolic Acidosis (Winter's: PaCO2 = 1.5*HCO3 + 8 +/- 2)
+      const maU = [], maL = [];
+      for (let h = 4; h <= 22; h += 2) { maU.push([phFrom(h, 1.5*h + 6), h]); maL.push([phFrom(h, 1.5*h + 10), h]); }
+      drawBand(maU, maL, bandColor, bandEdge);
+
+      // 2. Metabolic Alkalosis (PaCO2 = 40 + 0.7*(HCO3 - 24) +/- 4)
+      const mbU = [], mbL = [];
+      for (let h = 26; h <= 54; h += 2) { const base = 40 + 0.7*(h - 24); mbU.push([phFrom(h, base - 4), h]); mbL.push([phFrom(h, base + 4), h]); }
+      drawBand(mbU, mbL, bandColor, bandEdge);
+
+      // 3. Acute Respiratory Acidosis (HCO3 = 24.5 + (1 +/- 0.5)*(PCO2 - 40)/10)
+      const araU = [], araL = [];
+      for (let pco2 = 45; pco2 <= 105; pco2 += 5) {
+        const hU = 24.5 + 1.5*(pco2 - 40)/10, hL = 24.5 + 0.5*(pco2 - 40)/10;
+        araU.push([phFrom(hU, pco2), hU]); araL.push([phFrom(hL, pco2), hL]);
+      }
+      drawBand(araU, araL, bandColor, bandEdge);
+
+      // 4. Chronic Respiratory Acidosis (HCO3 = 24.5 + (3.5 +/- 0.7)*(PCO2 - 40)/10)
+      const craU = [], craL = [];
+      for (let pco2 = 45; pco2 <= 105; pco2 += 5) {
+        const hU = 24.5 + 4.2*(pco2 - 40)/10, hL = 24.5 + 2.8*(pco2 - 40)/10;
+        craU.push([phFrom(hU, pco2), hU]); craL.push([phFrom(hL, pco2), hL]);
+      }
+      drawBand(craU, craL, bandColor, bandEdge);
+
+      // 5. Acute Respiratory Alkalosis (HCO3 = 24.5 - (2 +/- 0.5)*(40 - PCO2)/10)
+      const aralkU = [], aralkL = [];
+      for (let pco2 = 15; pco2 <= 35; pco2 += 2.5) {
+        const hU = 24.5 - 1.5*(40 - pco2)/10, hL = 24.5 - 2.5*(40 - pco2)/10;
+        aralkU.push([phFrom(hU, pco2), hU]); aralkL.push([phFrom(hL, pco2), hL]);
+      }
+      drawBand(aralkU, aralkL, bandColor, bandEdge);
+
+      // 6. Chronic Respiratory Alkalosis (HCO3 = 24.5 - (4.5 +/- 0.7)*(40 - PCO2)/10)
+      const cralkU = [], cralkL = [];
+      for (let pco2 = 15; pco2 <= 35; pco2 += 2.5) {
+        const hU = 24.5 - 3.8*(40 - pco2)/10, hL = 24.5 - 5.2*(40 - pco2)/10;
+        cralkU.push([phFrom(hU, pco2), hU]); cralkL.push([phFrom(hL, pco2), hL]);
+      }
+      drawBand(cralkU, cralkL, bandColor, bandEdge);
+
+      // Dashed pH 7.35 & 7.45 normal range guides
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = isDark ? '#334155' : '#94a3b8'; ctx.lineWidth = 1;
+      [7.35, 7.45].forEach(p => { ctx.beginPath(); ctx.moveTo(xOf(p), pad.t); ctx.lineTo(xOf(p), pad.t + phH); ctx.stroke(); });
+      ctx.restore();
+
+      // PCO2 isobars (10 to 120 mmHg)
+      const isobars = [10, 15, 20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 100, 110, 120];
+      ctx.strokeStyle = isDark ? '#475569' : '#1e293b'; ctx.lineWidth = 1; ctx.fillStyle = isDark ? '#cbd5e1' : '#0f172a'; ctx.font = '10px Inter, sans-serif';
+      isobars.forEach(pco2 => {
+        ctx.beginPath();
+        let started = false, lastX = 0, lastY = 0, topLabel = null;
+        for (let p = 7.0; p <= 7.801; p += 0.01) {
+          const h = calcHCO3_37(p, pco2);
+          if (h > 60) {
+            if (!topLabel) topLabel = { x: xOf(p), pco2 };
+            continue;
+          }
+          const x = xOf(p), y = yOf(h);
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+          lastX = x; lastY = y;
+        }
+        ctx.stroke();
+        if (pco2 <= 40 && lastX > pad.l) { ctx.fillText(String(pco2), pad.l + pw + 4, lastY + 3); }
+        else if (pco2 >= 50 && topLabel) { ctx.fillText(String(pco2), topLabel.x - 8, pad.t + 12); }
+      });
+
+      // Red crosshairs at pH 7.40 and HCO3 24
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(xOf(7.40), pad.t); ctx.lineTo(xOf(7.40), pad.t + phH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(24)); ctx.lineTo(pad.l + pw, yOf(24)); ctx.stroke();
+
+      // Normal oval
+      ctx.fillStyle = isDark ? '#14171f' : '#ffffff'; ctx.strokeStyle = isDark ? '#94a3b8' : '#0f172a'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(xOf(7.40), yOf(24), 28, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a'; ctx.font = 'bold 11px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Normal', xOf(7.40), yOf(24) + 4);
+
+      // Band labels
+      const labels = [
+        [7.31, 43, 'Chronic\nrespiratory\nacidosis'],
+        [7.23, 29, 'Acute\nrespiratory\nacidosis'],
+        [7.23, 7, 'Metabolic\nacidosis'],
+        [7.55, 44, 'Metabolic\nalkalosis'],
+        [7.59, 20, 'Acute\nrespiratory\nalkalosis'],
+        [7.48, 7, 'Chronic\nrespiratory\nalkalosis']
+      ];
+      labels.forEach(([p, h, txt]) => {
+        const lines = txt.split('\n'), x = xOf(p), y = yOf(h);
+        ctx.fillStyle = isDark ? 'rgba(13, 16, 22, 0.85)' : 'rgba(255,255,255,0.92)';
+        ctx.fillRect(x - 36, y - 16, 72, lines.length * 12 + 4);
+        ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a'; ctx.font = 'bold 10px Inter, sans-serif';
+        lines.forEach((ln, idx) => ctx.fillText(ln, x, y - 6 + idx * 11));
+      });
+
+      // Axes & Ticks
+      ctx.strokeStyle = isDark ? '#475569' : '#0f172a'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(pad.l, pad.t, pw, phH);
+
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#0f172a'; ctx.font = '11px Inter, sans-serif'; ctx.textAlign = 'center';
+      for (let p = 7.0; p <= 7.801; p += 0.1) {
+        ctx.fillText(p.toFixed(1), xOf(p), pad.t + phH + 16);
+      }
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText('Arterial blood, pH', pad.l + pw / 2, H - 10);
+
+      // Top [H+] axis
+      [100, 90, 80, 70, 60, 50, 40, 30, 20].forEach(hVal => {
+        const pH = 9 - Math.log10(hVal);
+        if (pH >= 7.0 && pH <= 7.8) {
+          ctx.font = '11px Inter, sans-serif';
+          ctx.fillText(String(hVal), xOf(pH), pad.t - 8);
+        }
+      });
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText('Arterial blood [H⁺] (nmol/L)', pad.l + pw / 2, 16);
+
+      // Left Y-axis
+      ctx.textAlign = 'right'; ctx.font = '11px Inter, sans-serif';
+      for (let h = 0; h <= 60; h += 4) ctx.fillText(String(h), pad.l - 6, yOf(h) + 4);
+      ctx.save(); ctx.translate(16, pad.t + phH / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center'; ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText('Arterial plasma [HCO₃⁻] (mmol/L)', 0, 0); ctx.restore();
+
+      ctx.textAlign = 'left'; ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.fillText('PCO₂ (mmHg)', pad.l + pw - 58, pad.t + phH - 12);
+
+      // Live Patient Point
+      const px = Math.min(pad.l + pw, Math.max(pad.l, xOf(d.ph)));
+      const py = Math.min(pad.t + phH, Math.max(pad.t, yOf(d.artHco3 ?? d.hco3)));
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+      ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    function buildClinicalPearls(d) {
+      const pearls = [];
+      if (state.mode === 'lab' && state.meas_hco3 !== null && Math.abs(state.meas_hco3 - d.hco3) > 2.0) {
+        pearls.push(`<strong>HCO₃⁻ Concordance Alert:</strong> Entered BMP HCO₃⁻ (${state.meas_hco3.toFixed(1)}) differs from HH-calculated HCO₃⁻ (${d.hco3.toFixed(1)}).`);
+      }
+      if (d.effAlb > 2.0 && (d.effSIG < -2 || d.effLac < -2 || d.effCl < -2)) {
+        pearls.push(`<strong>Masked Acidosis:</strong> Hypoalbuminemia (+${d.effAlb.toFixed(1)} mEq/L) partially masks metabolic acidosis (AG ${d.ag.toFixed(1)} vs AG_corr ${d.agCorr.toFixed(1)}, SIG ${d.sig.toFixed(1)}).`);
+      }
+      if (d.sig > 3 && d.osmGap > 10) pearls.push(`<strong>High SIG + Osmolal Gap (${d.osmGap.toFixed(1)}):</strong> Non-specific screening prompt—consider toxic alcohol workup alongside ketoacidosis, renal failure, or other unmeasured osmoles.`);
+      else if (d.sig > 3) pearls.push(`<strong>High-SIG Differential (GOLDMARK):</strong> Glycols, Oxoproline, L/D-lactate, Methanol, Aspirin, Renal failure, Ketoacidosis.`);
+      if (d.effCl < -3 && d.sig <= 2) {
+        let rtaNote = '';
+        if (state.unh4 !== null) {
+          rtaNote = `Spot U-NH₄⁺ ${state.unh4.toFixed(0)} mmol/L → ` + (state.unh4 >= 40 ? 'supportive of intact ammoniagenesis (interpret with urine flow/concentration)' : 'lower spot concentration (does not alone exclude intact excretion if polyuric; consider Type 1/4 RTA)');
+        } else {
+          rtaNote = `UAG ${d.uag.toFixed(0)} & UOG ${d.uog.toFixed(0)}`;
+          if (state.una < 25) rtaNote += ' (Urine Na⁺ < 25 limits UAG)';
+          else if (d.uag < -10 || d.uog > 150) rtaNote += ' → intact NH₄⁺ (GI loss / Type 2 RTA)';
+          else if (d.uag > 10 && state.uph > 5.5) rtaNote += ' & U-pH > 5.5 → impaired distal acidification (Type 1 RTA)';
+        }
+        pearls.push(`<strong>Hyperchloremic NAGMA:</strong> ${rtaNote}.`);
+      }
+      if (d.clamped && d.clamped.length > 0) {
+        const fio2FracWarn = d.clamped.some(c => c.label === 'FiO₂' && Number(c.entered) > 0 && Number(c.entered) <= 1.0) ? ' (Enter FiO₂ as %, e.g., 40 instead of 0.40)' : '';
+        pearls.push(`<strong class="text-rose-300">Input Clamped:</strong> ${d.clamped.map(c => `${c.label} (${c.entered} → ${c.used}, allowed ${c.lo}–${c.hi})`).join('; ')}.${fio2FracWarn}`);
+      }
+      if (state.na - state.cl < 15 || state.na - state.cl > 55) pearls.push(`<strong>Plausibility Check:</strong> Extreme Na⁺−Cl⁻ difference (${(state.na - state.cl).toFixed(0)} mEq/L)—verify electrolyte units/transcription.`);
+      if (d.osmGap < -15) pearls.push(`<strong>Plausibility Check:</strong> Negative Osmolal Gap (${d.osmGap.toFixed(1)})—verify Meas Osm, Na⁺, Glucose, BUN, and Ethanol.`);
+      if (d.isVBG) pearls.push(`<strong>VBG Screening Mode:</strong> P/F & A-a disabled; +0.03 pH / −4 PCO₂ offsets are estimates only—do not use for definitive compensation judgments.`);
+      else if (d.pfRatio < 300) pearls.push(`<strong>Impaired oxygenation:</strong> P/F ${d.pfRatio.toFixed(0)}, A-a ${d.aaGrad.toFixed(0)} mmHg (age-expected ≤ ${d.expAa.toFixed(0)}; Berlin ARDS requires PEEP ≥ 5).`);
+      else if (state.fio2 <= 21.5 && d.aaGrad > d.expAa + 5) pearls.push(`<strong>Elevated A-a Gradient:</strong> ${d.aaGrad.toFixed(0)} mmHg exceeds age-expected ≤ ${d.expAa.toFixed(0)} mmHg (age/4 + 4).`);
+      if (d.hco3 < d.pop.hco3Ref - 4) pearls.push(`<strong>NaHCO₃ Space (${state.weight.toFixed(0)} kg):</strong> ~${(0.5 * state.weight * (d.pop.hco3Ref - d.hco3)).toFixed(0)} mEq theoretical deficit.`);
+      if (pearls.length === 0) pearls.push('No masked disorders or critical electrolyte alerts detected.');
+      document.getElementById('out-k-shift').textContent = d.ph < 7.30 ? 'K⁺ shift: ↑ possible (esp. mineral acidosis)' : (d.ph > 7.48 ? 'K⁺ shift: ↓ possible' : 'K⁺ shift: minimal');
+      document.getElementById('list-pearls').innerHTML = pearls.map(p => `<li>${p}</li>`).join('');
+    }
+
+    function updateDeltaBadge(elId, curr, base, dec) {
+      const el = document.getElementById(elId);
+      if (!state.baseline) { el.classList.add('hidden'); return; }
+      const diff = curr - base;
+      el.classList.remove('hidden', 'text-rose-400', 'text-sky-400', 'text-slate-400');
+      el.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(dec);
+      el.classList.add(Math.abs(diff) < 0.01 ? 'text-slate-400' : (diff > 0 ? 'text-sky-400' : 'text-rose-400'));
+    }
+
+    function formatNum(val, dec = 1) { return Number.isFinite(val) ? val.toFixed(dec) : '—'; }
+    let toastTimer = null, undoCallback = null;
+    function showToast(msg, onUndo = null) {
+      const t = document.getElementById('toast'), u = document.getElementById('toast-undo');
+      document.getElementById('toast-msg').textContent = msg;
+      undoCallback = onUndo;
+      u.classList.toggle('hidden', !onUndo);
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), onUndo ? 5500 : 2400);
+    }
+    document.getElementById('toast-undo').addEventListener('click', () => {
+      if (undoCallback) { undoCallback(); undoCallback = null; }
+      document.getElementById('toast').classList.add('hidden');
+    });
+
+
+    function tintInput(id, status) {
+      const el = document.getElementById(id); if (!el) return;
+      el.classList.remove('border-rose-500', 'border-sky-500', 'ring-1', 'ring-rose-500/40', 'ring-sky-500/40');
+      if (status === 'high' || status === 'acid') el.classList.add('border-rose-500', 'ring-1', 'ring-rose-500/40');
+      else if (status === 'low' || status === 'alk') el.classList.add('border-sky-500', 'ring-1', 'ring-sky-500/40');
+    }
+
+    function crossCheckNote(d, hh, st) {
+      const stMeta = st.detail.split(' • ').filter(x => !/respiratory/i.test(x)).join(' • ');
+      const hhAcid = /metabolic acidosis/i.test(hh.detail), stAcid = /acidosis|unmeasured anions/i.test(stMeta);
+      const hhAlk = /metabolic alkalosis/i.test(hh.detail), stAlk = /alkalosis|unmeasured cations/i.test(stMeta);
+      if (d.ph >= 7.35 && d.ph <= 7.45 && (hh.title.includes('Mixed') || st.title.includes('Mixed'))) return ' [Cross-check: near-normal pH with opposing processes]';
+      return ((hhAcid !== stAcid) || (hhAlk && !stAlk)) ? ' [Cross-check: HH vs. Steward disorder call differs]' : '';
+    }
+    function renderAll() {
+      const d = computeAll();
+      document.getElementById('out-ph').textContent = formatNum(d.ph, 2);
+      if (state.mode === 'sim') { const iph = document.getElementById('in-ph'), rph = document.getElementById('rng-ph'); if (iph && document.activeElement !== iph) iph.value = d.ph.toFixed(2); if (rph && document.activeElement !== rph) rph.value = d.ph; }
+      document.getElementById('out-h').textContent = formatNum(d.h_nmol, 1);
+      document.getElementById('out-pco2').textContent = formatNum(d.effPco2, 1);
+      document.getElementById('ref-pco2-lbl').textContent = `Ref: ${d.pop.pco2Range[0]}–${d.pop.pco2Range[1]}`;
+      document.getElementById('out-hco3').textContent = formatNum(d.hco3, 1);
+      document.getElementById('ref-hco3-lbl').textContent = `Ref: ${d.pop.hco3Range[0]}–${d.pop.hco3Range[1]}`;
+      document.getElementById('out-sbe').textContent = (d.sbe >= 0 ? '+' : '') + formatNum(d.sbe, 1);
+      document.getElementById('out-be-wb').textContent = (d.beWholeBlood >= 0 ? '+' : '') + formatNum(d.beWholeBlood, 1);
+      document.getElementById('out-sbe-res').textContent = formatNum(d.sbeResidual, 1);
+      document.getElementById('out-sida').textContent = formatNum(d.sida, 1);
+      document.getElementById('out-side').textContent = formatNum(d.side, 1);
+      document.getElementById('out-sidi').textContent = formatNum(d.sidi, 1);
+      document.getElementById('out-sig').textContent = formatNum(d.sig, 1);
+      document.getElementById('out-ag').textContent = formatNum(d.ag, 1);
+      document.getElementById('out-ag-corr').textContent = formatNum(d.agCorr, 1);
+      document.getElementById('out-delta-delta').textContent = d.deltaDeltaText;
+
+      if (d.isVBG) { document.getElementById('out-pf').textContent = 'N/A'; document.getElementById('out-aa').textContent = 'N/A'; document.getElementById('out-exp-aa').textContent = 'A-a N/A'; document.getElementById('out-pf-status').textContent = 'Disabled (VBG)'; }
+      else { document.getElementById('out-pf').textContent = formatNum(d.pfRatio, 0); document.getElementById('out-aa').textContent = formatNum(d.aaGrad, 0); document.getElementById('out-exp-aa').textContent = state.fio2 <= 21.5 ? `Exp A-a ≤${d.expAa.toFixed(0)}` : 'A-a: room-air norm only'; document.getElementById('out-pf-status').textContent = d.pfRatio < 300 ? 'Impaired oxygenation' : (state.fio2 <= 21.5 && d.aaGrad > d.expAa + 5 ? '↑ A-a Gradient' : 'Normal Oxyg.'); }
+      document.getElementById('lbl-ecf-vol').textContent = d.ecfVol.toFixed(1);
+
+      const concEl = document.getElementById('lab-concordance-badge');
+      if (state.mode === 'lab' && state.meas_hco3 !== null) {
+        const diff = Math.abs(state.meas_hco3 - d.hco3);
+        concEl.classList.remove('hidden', 'bg-emerald-500/15', 'text-emerald-300', 'bg-rose-500/15', 'text-rose-300');
+        if (diff > 2.0) { concEl.classList.add('bg-rose-500/15', 'text-rose-300'); concEl.textContent = `Discordant: ${state.meas_hco3.toFixed(1)} vs HH ${d.hco3.toFixed(1)}`; }
+        else { concEl.classList.add('bg-emerald-500/15', 'text-emerald-300'); concEl.textContent = `Concordant with HH (${d.hco3.toFixed(1)})`; }
+      } else concEl.classList.add('hidden');
+
+      if (state.baseline) {
+        updateDeltaBadge('delta-ph', d.ph, state.baseline.ph, 2); updateDeltaBadge('delta-pco2', d.effPco2, state.baseline.effPco2, 0);
+        updateDeltaBadge('delta-hco3', d.hco3, state.baseline.hco3, 1); updateDeltaBadge('delta-sbe', d.sbe, state.baseline.sbe, 1);
+        updateDeltaBadge('delta-sida', d.sida, state.baseline.sida, 1); updateDeltaBadge('delta-sig', d.sig, state.baseline.sig, 1);
+      } else ['delta-ph', 'delta-pco2', 'delta-hco3', 'delta-sbe', 'delta-sida', 'delta-sig'].forEach(id => document.getElementById(id).classList.add('hidden'));
+
+      document.getElementById('lbl-sida-inline').textContent = formatNum(d.sida, 1);
+      document.getElementById('lbl-atot-inline').textContent = formatNum(d.atot, 1);
+      document.getElementById('out-osm-calc').textContent = formatNum(d.calcOsm, 1);
+      document.getElementById('out-osm-gap').textContent = formatNum(d.osmGap, 1);
+      document.getElementById('out-uag').textContent = (d.uag >= 0 ? '+' : '') + formatNum(d.uag, 1);
+      document.getElementById('out-uog').textContent = formatNum(d.uog, 0);
+      document.getElementById('out-uag-interp').textContent = state.una < 25 ? 'Low U-Na' : (d.uag < -10 ? 'GI / Type 2' : (d.uag > 10 ? 'Consider RTA' : 'Balanced'));
+
+      const cardPh = document.getElementById('card-ph'), badgePh = document.getElementById('badge-ph-status');
+      cardPh.classList.remove('status-acid', 'status-alk', 'status-norm');
+      if (d.ph < 7.35) { cardPh.classList.add('status-acid'); badgePh.textContent = 'Acidemia'; }
+      else if (d.ph > 7.45) { cardPh.classList.add('status-alk'); badgePh.textContent = 'Alkalemia'; }
+      else { cardPh.classList.add('status-norm'); badgePh.textContent = 'Normal pH'; }
+      document.getElementById('lbl-kpi-hco3').innerHTML = (d.isVBG && state.mode === 'lab') ? 'HCO<sub>3</sub><sup>&minus;</sup> (Venous)' : 'HCO<sub>3</sub><sup>&minus;</sup>';
+      document.getElementById('lbl-kpi-sbe').textContent = (d.isVBG && state.mode === 'lab') ? 'SBE (Venous)' : 'SBE';
+      document.getElementById('out-ph-source').textContent = (d.isVBG && state.mode === 'lab') ? `Est. Art pH ${d.ph.toFixed(2)} | PCO₂ ${d.effPco2.toFixed(1)} (Venous ${state.ph.toFixed(2)}/${state.pco2.toFixed(0)})` : `pH@${state.temp.toFixed(1)}°C: ${d.phT.toFixed(2)} | PCO₂@T: ${d.pco2T.toFixed(1)} | ${state.weight.toFixed(0)} kg ${d.pop.label}`;
+
+      const hh = interpretHH(d), st = interpretStewart(d);
+      document.getElementById('diag-hh-title').textContent = hh.title;
+      document.getElementById('diag-hh-detail').textContent = hh.detail;
+      document.getElementById('diag-stewart-title').textContent = st.title;
+      document.getElementById('diag-stewart-detail').textContent = st.detail;
+      document.getElementById('diag-confidence').textContent = st.title.includes('Mixed') || hh.title.includes('Mixed') ? 'Complex / Mixed' : (hh.title.startsWith('Normal (') ? 'Balanced' : 'Active');
+      const notExcluded = hh.detail.includes('not excluded') ? ' | Note: additional small metabolic disorder not excluded by compensation envelope.' : '';
+      const crossNote = crossCheckNote(d, hh, st);
+      document.getElementById('diag-integrated-text').textContent = `${hh.title}: ${st.detail} (SBE ${d.sbe >= 0 ? '+' : ''}${d.sbe.toFixed(1)} | SIG ${d.sig.toFixed(1)} | AG_corr ${d.agCorr.toFixed(1)} mEq/L)${crossNote}${notExcluded}`;
+
+      buildClinicalPearls(d);
+      tintInput('in-ph', d.ph < 7.35 ? 'acid' : (d.ph > 7.45 ? 'alk' : 'norm'));
+      tintInput('in-pco2', d.effPco2 > d.pop.pco2Range[1] ? 'acid' : (d.effPco2 < d.pop.pco2Range[0] ? 'alk' : 'norm'));
+      tintInput('in-na', state.na < 135 ? 'acid' : (state.na > 145 ? 'alk' : 'norm'));
+      tintInput('in-cl', state.cl > 110 ? 'acid' : (state.cl < 100 ? 'alk' : 'norm'));
+      tintInput('in-k', state.k > 5.2 ? 'acid' : (state.k < 3.5 ? 'alk' : 'norm'));
+      tintInput('in-lac', state.lac > 2.0 ? 'acid' : 'norm');
+      tintInput('in-alb', state.alb_gdl < d.pop.albRef - 0.6 ? 'alk' : (state.alb_gdl > 5.2 ? 'acid' : 'norm'));
+      tintInput('in-phos', state.phos_mgdl > d.pop.phosRef + 1.0 ? 'acid' : 'norm');
+      tintInput('in-uma', state.uma > 2.0 ? 'acid' : 'norm');
+
+
+      const rows = [
+        { name: '1. Free Water (Na⁺)', val: `${formatNum(state.na, 0)}`, ref: `${d.pop.naRef - 5}–${d.pop.naRef + 5}`, eff: d.effWater, mech: 'SID dilution/concentration' },
+        { name: '2. Corrected Cl⁻', val: `${formatNum(d.clCorr, 1)}`, ref: `${d.pop.clRef - 3}–${d.pop.clRef + 3}`, eff: d.effCl, mech: 'Hyperchloremia narrows SIDa' },
+        { name: '3. K⁺, iCa²⁺, iMg²⁺', val: `${formatNum(state.k + state.ca + state.mg, 1)}`, ref: '7.2–8.2', eff: d.effCations, mech: 'Minor strong cations' },
+        { name: '4. Lactate⁻', val: `${formatNum(state.lac, 1)}`, ref: '< 2.0', eff: d.effLac, mech: 'Strong organic anion' },
+        { name: '5. Albumin (Atot)', val: state.unit === 'us' ? `${formatNum(state.alb_gdl, 1)}` : `${formatNum(d.alb_gL, 0)}`, ref: state.unit === 'us' ? `${d.pop.albRef}` : `${(d.pop.albRef * 10).toFixed(0)}`, eff: d.effAlb, mech: `[Alb⁻] = ${formatNum(d.albCharge, 1)}` },
+        { name: '6. Phosphate (Atot)', val: state.unit === 'us' ? `${formatNum(state.phos_mgdl, 1)}` : `${formatNum(d.phos_mmolL, 2)}`, ref: state.unit === 'us' ? `${d.pop.phosRef}` : `${(d.pop.phosRef / 3.097).toFixed(2)}`, eff: d.effPhos, mech: `[Pi⁻] = ${formatNum(d.phosCharge, 1)}` },
+        { name: '7. SIG (adj)', val: `${formatNum(d.sig, 1)}`, ref: '0 (<2)', eff: d.effSIG, mech: `SIDa − SIDe − ${d.sigOffset.toFixed(1)}` },
+        { name: 'Net Sum (ΣEᵢ)', val: `SBE ${formatNum(d.sbe, 1)}`, ref: `Res ${formatNum(d.sbeResidual, 1)}`, eff: d.netMetabolic, mech: 'Residual = (SBE − pop. SBE ref) − ΣEᵢ', bold: true }
+      ];
+      document.getElementById('tbody-components').innerHTML = rows.map(r => {
+        const effStr = (r.eff >= 0 ? '+' : '') + formatNum(r.eff, 1);
+        const effColor = r.eff < -0.5 ? 'text-rose-400 font-semibold' : (r.eff > 0.5 ? 'text-sky-400 font-semibold' : 'text-slate-400');
+        return `<tr class="${r.bold ? 'bg-[#0f1218] font-semibold' : ''}"><td class="py-1.5 px-3 font-sans text-slate-200">${r.name}</td><td class="py-1.5 px-3 text-right">${r.val}</td><td class="py-1.5 px-3 text-right text-slate-500">${r.ref}</td><td class="py-1.5 px-3 text-right ${effColor}">${effStr}</td><td class="py-1.5 px-3 font-sans text-slate-400 text-[11px]">${r.mech}</td></tr>`;
+      }).join('');
+
+      document.getElementById('sf-sidi').textContent = formatNum(d.sidi, 1);
+      document.getElementById('sf-sida').textContent = formatNum(d.sida, 1);
+      document.getElementById('sf-side').textContent = formatNum(d.side, 1);
+      document.getElementById('sf-atot').textContent = formatNum(d.atot, 1);
+      document.getElementById('sf-sig').textContent = formatNum(d.sig, 1);
+      document.getElementById('gamb-sida').textContent = formatNum(d.sida, 1);
+      document.getElementById('gamb-side').textContent = formatNum(d.side, 1);
+      document.getElementById('gamb-sig').textContent = formatNum(d.sig, 1);
+      document.getElementById('gamb-sida-detail').textContent = `${formatNum(state.na+state.k+state.ca+state.mg,1)} − ${formatNum(state.cl+state.lac,1)} = ${formatNum(d.sida,1)}`;
+      document.getElementById('gamb-side-detail').textContent = `${formatNum(d.hco3,1)} + ${formatNum(d.albCharge,1)} + ${formatNum(d.phosCharge,1)} = ${formatNum(d.side,1)}`;
+      document.getElementById('gamb-sig-detail').textContent = `${formatNum(d.sida,1)} − ${formatNum(d.side,1)} − ${d.sigOffset.toFixed(1)} (${d.pop.label} baseline) = ${formatNum(d.sig,1)}`;
+
+      document.getElementById('equations-grid').innerHTML = `
+        <div class="formula-card"><div class="font-bold text-slate-200">37°C vs Patient Temp (${state.temp.toFixed(1)}°C)</div><div class="font-mono-num text-sky-400 mt-1">pH₃₇=${formatNum(d.ph,2)} &rarr; pH_T=${formatNum(d.phT,2)} (PCO₂_T ${formatNum(d.pco2T,1)})</div></div>
+        <div class="formula-card"><div class="font-bold text-slate-200">SIDₐ, SIDᵢ &amp; SIDₑ</div><div class="font-mono-num text-indigo-400 mt-1">SIDₐ=${formatNum(d.sida,1)} | SIDᵢ=${formatNum(d.sidi,1)} | SIDₑ=${formatNum(d.side,1)}</div></div>
+        <div class="formula-card"><div class="font-bold text-slate-200">Aₜₒₜ &amp; SBE Residual</div><div class="font-mono-num text-amber-400 mt-1">[Alb⁻]=${formatNum(d.albCharge,1)} | [Pᵢ⁻]=${formatNum(d.phosCharge,1)} | Res=${formatNum(d.sbeResidual,1)}</div></div>
+        <div class="formula-card"><div class="font-bold text-slate-200">AG_corr, Δ/Δ &amp; OsmGap</div><div class="font-mono-num text-rose-400 mt-1">AG_corr=${formatNum(d.agCorr,1)} | Δ/Δ=${d.deltaDeltaText} | OsmGap=${formatNum(d.osmGap,1)}</div></div>
+      `;
+
+      if (d.clamped.length) syncInputsFromState();
+      document.getElementById('nomo-hover-readout').textContent = `Point: pH ${d.ph.toFixed(2)} | [H⁺] ${d.h_nmol.toFixed(0)} | HCO₃ ${d.hco3.toFixed(1)} | PCO₂ ${d.effPco2.toFixed(0)}`;
+      drawClassicNomogram(d);
+      updateV3Blocks(d);
+      updateCharts(d);
+      try { localStorage.setItem('steward_workbench_v1', JSON.stringify(pickPersistState(state))); } catch (e) {}
+    }
+
+    function updateCharts(d) {
+      if (typeof Chart === 'undefined') return;
+      const labels = ['Free Water (Na⁺)', 'Chloride (Cl⁻corr)', 'K⁺ / Ca²⁺ / Mg²⁺', 'Lactate⁻', 'Albumin (Atot)', 'Phosphate (Atot)', 'Unmeasured (SIG)', 'NET STEWARD SUM', 'Van Slyke SBE (vs pop. ref)'];
+      const values = [d.effWater, d.effCl, d.effCations, d.effLac, d.effAlb, d.effPhos, d.effSIG, d.netMetabolic, d.sbe - d.sbeRef];
+      const colors = values.map((v, idx) => idx === 8 ? '#10b981' : (idx === 7 ? '#f59e0b' : (v < 0 ? '#fb7185' : '#38bdf8')));
+      const barLabelsPlugin = {
+        id: 'barLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx } = chart; ctx.save(); ctx.font = 'bold 10px JetBrains Mono, monospace'; ctx.textBaseline = 'middle';
+          chart.getDatasetMeta(0).data.forEach((bar, i) => {
+            const val = chart.data.datasets[0].data[i]; const txt = (val >= 0 ? '+' : '') + val.toFixed(1);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.textAlign = val >= 0 ? 'left' : 'right';
+            ctx.fillText(txt, val >= 0 ? bar.x + 6 : bar.x - 6, bar.y);
+          });
+          ctx.restore();
+        }
+      };
+
+      if (!chartComponents) {
+        chartComponents = new Chart(document.getElementById('chart-components').getContext('2d'), {
+          type: 'bar', data: { labels, datasets: [{ label: 'SBE Effect (mEq/L)', data: values, backgroundColor: colors, borderRadius: 5 }] },
+          plugins: [barLabelsPlugin],
+          options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: { duration: 150 },
+            layout: { padding: { left: 10, right: 36 } },
+            plugins: { legend: { display: false } },
+            scales: { x: { grid: { color: c => c.tick.value === 0 ? '#64748b' : '#1e2433', lineWidth: c => c.tick.value === 0 ? 1.5 : 1 } }, y: { grid: { display: false } } }
+          }
+        });
+      } else { chartComponents.data.datasets[0].data = values; chartComponents.data.datasets[0].backgroundColor = colors; chartComponents.update(); }
+
+      const rawSig = d.sig + d.sigOffset; const gambData = [[state.na, 0], [state.k, 0], [state.ca + state.mg, 0], [rawSig < 0 ? Math.abs(rawSig) : 0, 0], [0, state.cl], [0, state.lac], [0, d.hco3], [0, d.albCharge], [0, d.phosCharge], [0, Math.max(0, rawSig)]];
+      if (!chartGamblegram) {
+        const defs = [['Na⁺', '#0284c7'], ['K⁺', '#38bdf8'], ['Ca+Mg', '#7dd3fc'], ['Unmeas+', '#8b5cf6'], ['Cl⁻', '#64748b'], ['Lac⁻', '#f97316'], ['HCO₃⁻', '#10b981'], ['Alb⁻', '#f59e0b'], ['Pi⁻', '#eab308'], ['SIG (raw)', '#e11d48']];
+        chartGamblegram = new Chart(document.getElementById('chart-gamblegram').getContext('2d'), {
+          type: 'bar', data: { labels: ['Cations (+)', 'Anions (−)'], datasets: defs.map(([l, c], i) => ({ label: l, data: gambData[i], backgroundColor: c })) },
+          options: { responsive: true, maintainAspectRatio: false, animation: { duration: 150 }, plugins: { legend: { position: 'right' } }, scales: { x: { stacked: true }, y: { stacked: true } } }
+        });
+      } else { gambData.forEach((arr, i) => chartGamblegram.data.datasets[i].data = arr); chartGamblegram.update(); }
+
+      const sidGrid = []; for (let s = 20; s <= 56; s += 2) sidGrid.push(s);
+      const sensCurve = (pco2) => sidGrid.map(s => ({ x: s, y: solveStewardPH37(s - d.sigOffset, state.mode === 'sim' ? state.uma : d.sig, pco2, d.alb_gL, d.phos_mmolL) }));
+      if (!chartSensitivity) {
+        chartSensitivity = new Chart(document.getElementById('chart-sensitivity').getContext('2d'), {
+          type: 'scatter',
+          data: { datasets: [
+            { label: 'PaCO₂ 25', data: sensCurve(25), showLine: true, borderColor: '#38bdf8', pointRadius: 0, borderWidth: 2 },
+            { label: 'PaCO₂ 40', data: sensCurve(40), showLine: true, borderColor: '#10b981', pointRadius: 0, borderWidth: 2 },
+            { label: 'PaCO₂ 60', data: sensCurve(60), showLine: true, borderColor: '#f59e0b', pointRadius: 0, borderWidth: 2 },
+            { label: 'Current', data: [{ x: d.sida, y: d.ph }], backgroundColor: '#f43f5e', borderColor: '#fff', borderWidth: 2, pointRadius: 7 }
+          ] },
+          options: { responsive: true, maintainAspectRatio: false, animation: { duration: 150 }, scales: { x: { min: 20, max: 56, title: { display: true, text: 'SIDa (mEq/L)' } }, y: { min: 6.9, max: 7.75, title: { display: true, text: 'pH' } } } }
+        });
+      } else {
+        [25, 40, 60].forEach((v, i) => chartSensitivity.data.datasets[i].data = sensCurve(v));
+        chartSensitivity.data.datasets[3].data = [{ x: d.sida, y: d.ph }];
+        chartSensitivity.update();
+      }
+    }
+
+    function renderSnapshots() {
+      document.getElementById('snapshot-count').textContent = state.snapshots.length;
+      const tbody = document.getElementById('tbody-serial');
+      tbody.innerHTML = state.snapshots.length === 0
+        ? '<tr><td colspan="9" class="py-4 text-center text-slate-500 font-sans">No snapshots saved yet.</td></tr>'
+        : state.snapshots.map((s, i) => `<tr><td class="py-1.5 px-3 font-sans">#${i+1} ${escHtml(s.event)} (${escHtml(s.time)})</td><td class="py-1.5 px-3 text-right">${s.ph.toFixed(2)}</td><td class="py-1.5 px-3 text-right">${s.pco2.toFixed(0)}</td><td class="py-1.5 px-3 text-right">${s.hco3.toFixed(1)}</td><td class="py-1.5 px-3 text-right">${s.sbe.toFixed(1)}</td><td class="py-1.5 px-3 text-right">${s.na}/${s.cl}</td><td class="py-1.5 px-3 text-right">${s.sida.toFixed(1)}</td><td class="py-1.5 px-3 text-right">${s.sig.toFixed(1)}</td><td class="py-1.5 px-3 text-right">${s.lac.toFixed(1)}</td></tr>`).join('');
+      if (typeof Chart === 'undefined') return;
+      const labels = state.snapshots.map((s, i) => `#${i + 1} ${s.event}`);
+      if (!chartSerial) {
+        chartSerial = new Chart(document.getElementById('chart-serial').getContext('2d'), {
+          type: 'line',
+          data: { labels, datasets: [
+            { label: 'SIDa', data: state.snapshots.map(s => s.sida), borderColor: '#38bdf8', tension: 0.25 },
+            { label: 'HCO₃⁻', data: state.snapshots.map(s => s.hco3), borderColor: '#10b981', tension: 0.25 },
+            { label: 'SIG', data: state.snapshots.map(s => s.sig), borderColor: '#f43f5e', tension: 0.25 }
+          ] },
+          options: { responsive: true, maintainAspectRatio: false, animation: { duration: 150 } }
+        });
+      } else {
+        chartSerial.data.labels = labels;
+        chartSerial.data.datasets[0].data = state.snapshots.map(s => s.sida);
+        chartSerial.data.datasets[1].data = state.snapshots.map(s => s.hco3);
+        chartSerial.data.datasets[2].data = state.snapshots.map(s => s.sig);
+        chartSerial.update();
+      }
+    }
+
+    function runValidationSuite() {
+      const results = [];
+      const testCase = (name, overrides, mode, fn) => { const d = computeAll({ ...state, ...NORMAL, mode, sampleType: 'abg', population: 'adult', ...overrides }); results.push({ name, pass: fn(d) }); };
+      testCase('Invariant 1: SIG_adj = SIDa − SIDe − pop offset', {}, 'lab', d => Math.abs(d.sig - (d.sida - d.sigOffset - d.side)) < 1e-6);
+      testCase('Invariant 2: Electroneutrality convergence', { uma: 8.5, lac: 4.0 }, 'sim', d => Math.abs(d.sig - 8.5) < 0.01);
+      testCase('Invariant 3: Ethanol / 4.6 osmolal contribution', { etoh: 230 }, 'sim', d => Math.abs((d.calcOsm - (2*140 + 95/18 + 14/2.8)) - 50.0) < 0.1);
+      testCase('Invariant 4: Zero phantom Alb/Phos at pH 7.15', { pco2: 75 }, 'sim', d => Math.abs(d.effAlb) < 1e-6 && Math.abs(d.effPhos) < 1e-6);
+      testCase('Invariant 5: VBG disables P/F & A-a', { sampleType: 'vbg' }, 'lab', d => d.pfRatio === null && d.aaGrad === null);
+      testCase('Invariant 6: Hypothermia lowers PaCO2_T & raises pH_T', { temp: 33.0 }, 'sim', d => d.phT > d.ph && d.pco2T < d.effPco2);
+      testCase('Scenario 1: Normal pH ~ 7.40', {}, 'sim', d => Math.abs(d.ph - 7.40) < 0.02);
+      testCase('Scenario 2: Acute Resp Acidosis (PaCO2 60)', { pco2: 60 }, 'sim', d => d.ph < 7.30 && d.ph > 7.22);
+      testCase('Scenario 3: Hyperchloremic Acidosis (Cl 120)', { cl: 120 }, 'sim', d => d.sida < 28 && d.ph < 7.25);
+      testCase('Scenario 4: Hypochloremic Alkalosis (Cl 90)', { cl: 90 }, 'sim', d => d.sida > 54 && d.ph > 7.55);
+      testCase('Scenario 5: Severe Hypoalbuminemia (Alb 1.5)', { alb_gdl: 1.5 }, 'sim', d => d.effAlb > 6.5 && d.ph > 7.46);
+      testCase('Scenario 6: Hyperphosphatemia (Phos 9.0)', { phos_mgdl: 9.0 }, 'sim', d => d.effPhos < -2.5 && d.ph < 7.37);
+      testCase('Scenario 7: Lactic Acidosis (Lac 10)', { lac: 10.0 }, 'sim', d => d.effLac < -8 && Math.abs(d.sig) < 0.05 && d.ph < 7.26);
+      testCase('Scenario 8: High SIG (uma 15)', { uma: 15.0 }, 'sim', d => Math.abs(d.sig - 15.0) < 0.05 && d.ph < 7.20);
+      testCase('Scenario 9: Masked Sepsis', { lac: 5.0, uma: 7.0, alb_gdl: 1.7 }, 'sim', d => d.effAlb > 6 && d.sig > 6.9);
+      testCase('Scenario 10: Toxic Alcohol', { uma: 18, osm_meas: 335 }, 'sim', d => d.sig > 15 && d.osmGap > 15);
+      testCase('Scenario 11: Normal-pH Mixed Disorder', { pco2: 20, ph: 7.40 }, 'lab', d => interpretHH(d).title.includes('Mixed'));
+      testCase('Scenario 12: HAGMA + Metabolic Alkalosis', { cl: 90, lac: 8.0, ph: 7.37 }, 'lab', d => (d.deltaDelta !== null && d.deltaDelta > 2.0) || String(d.deltaDeltaText).startsWith('>2'));
+      testCase('Calibration: normal outpatient labs (Cl 104) read as normal', { na: 140, k: 4, cl: 104, ph: 7.40, pco2: 40 }, 'lab', d => Math.abs(d.sig) < 1.0 && interpretHH(d).title.startsWith('Normal (') && interpretStewart(d).title.startsWith('Balanced'));
+      testCase('Calibration: sim and lab agree for normal (|ΔpH| < 0.02)', {}, 'sim', d => Math.abs(d.ph - 7.40) < 0.02 && Math.abs(d.sig) < 0.05);
+      testCase('Interpretation: no contradictory respiratory verdicts (metabolic acidosis + PaCO₂ 33, HCO₃⁻ 13)', { pco2: 33, ph: 7.22, na: 141, k: 5, cl: 117, lac: 4.2, alb_gdl: 1.9, phos_mgdl: 5.6 }, 'lab', d => { const t = interpretHH(d).detail; return !(/respiratory acidosis/i.test(t) && /respiratory alkalosis/i.test(t)); });
+      testCase('Interpretation: Winter-appropriate PaCO₂ is not called a respiratory disorder', { pco2: 24, ph: 7.31, na: 136, k: 5.3, cl: 106, lac: 5.4, alb_gdl: 1.7, phos_mgdl: 6.2 }, 'lab', d => !/respiratory (alkalosis|acidosis)/i.test(interpretHH(d).detail));
+      testCase('Resp Comp 1: Chronic resp acidosis not called met alkalosis', { pco2: 60, ph: 7.34 }, 'lab', d => { const t = interpretHH(d).detail; return /chronic respiratory acidosis/i.test(t) && !/metabolic alkalosis/i.test(t); });
+      testCase('Resp Comp 2: Chronic resp alkalosis not called met acidosis', { pco2: 22, ph: 7.49, cl: 111 }, 'lab', d => { const t = interpretHH(d).detail; return /chronic respiratory alkalosis/i.test(t) && !/metabolic acidosis/i.test(t); });
+      testCase('Resp Comp 3: Acute-on-chronic resp acidosis (PaCO2 64, pH 7.26)', { pco2: 64, ph: 7.26 }, 'lab', d => /respiratory acidosis/i.test(interpretHH(d).detail) && !/metabolic alkalosis/i.test(interpretHH(d).detail));
+      testCase('Steward: Strong cation excess (Mg 4.2) flagged', { mg: 4.2 }, 'sim', d => /cation alkalosis/i.test(interpretStewart(d).detail));
+      testCase('Sanitize: Secondary inputs (glu, rq, osm_meas) clamped', { glu: 5000, rq: 2.5, osm_meas: 50 }, 'lab', d => d.clamped.length >= 3 && state.glu === 95);
+            testCase('Invariant 7: VBG HCO3 calculated from original venous pH/PCO2', { sampleType: 'vbg', pco2: 44, ph: 7.37 }, 'lab', d => Math.abs(d.hco3 - calcHCO3_37(7.37, 44)) < 1e-6);
+      testCase('Invariant 8: VBG SBE & BE_wb use unshifted venous pH/HCO3 pair', { sampleType: 'vbg', pco2: 44, ph: 7.37 }, 'lab', d => Math.abs(d.sbe - 0.9287 * (d.hco3 - 24.4 + 14.83 * (7.37 - 7.40))) < 1e-6);
+      testCase('Calibration: Normal Pregnancy (Na 137, Cl 106, Alb 3.3, PaCO2 30, pH 7.44) is Normal', { population: 'pregnancy', na: 137, cl: 106, pco2: 30, alb_gdl: 3.3, ph: 7.44 }, 'lab', d => interpretHH(d).title === 'Normal (Pregnancy)' && Math.abs(d.sig) < 2.5);
+      testCase('Calibration: Normal Neonate (Na 138, Cl 105, Alb 3.5, Phos 6.0, PaCO2 35, pH 7.39) is Normal', { population: 'neonate', na: 138, cl: 105, pco2: 35, alb_gdl: 3.5, phos_mgdl: 6.0, ph: 7.39 }, 'lab', d => interpretHH(d).title === 'Normal (Neonate)');
+      testCase('Calibration: Normal Pediatric (Na 138, Cl 104, Phos 4.8, PaCO2 38, pH 7.39) is Normal', { population: 'pediatric', na: 138, cl: 104, pco2: 38, phos_mgdl: 4.8, ph: 7.39 }, 'lab', d => interpretHH(d).title === 'Normal (Pediatric)');
+      testCase('Harmonization: t6 Stewart does not call PaCO2 33 resp alkalosis', { pco2: 33, ph: 7.22, na: 141, k: 5.0, cl: 117, lac: 4.2, alb_gdl: 1.9, phos_mgdl: 5.6 }, 'lab', d => !/respiratory alkalosis/i.test(interpretStewart(d).detail));
+      testCase('Residual: normal pediatric labs reconcile (|residual| < 2.5)', { population: 'pediatric', na: 138, k: 4.2, cl: 104, pco2: 38, phos_mgdl: 4.8, ph: 7.39 }, 'lab', d => Math.abs(d.sbeResidual) < 2.5);
+      testCase('Residual: normal neonatal and pregnancy labs reconcile (|residual| < 2.5)', { population: 'neonate', na: 138, k: 4.5, cl: 105, pco2: 35, alb_gdl: 3.5, phos_mgdl: 6.0, ph: 7.39 }, 'lab', d => Math.abs(d.sbeResidual) < 2.5 && Math.abs(computeAll({ ...state, ...NORMAL, mode: 'lab', sampleType: 'abg', population: 'pregnancy', na: 137, cl: 106, pco2: 30, alb_gdl: 3.3, ph: 7.44 }).sbeResidual) < 2.5);
+      testCase('Security: escHtml neutralises markup', {}, 'lab', () => escHtml('<img src=x onerror=1>"&\'') === '&lt;img src=x onerror=1&gt;&quot;&amp;&#39;');
+      testCase('Import: bogus population/mode/support/strings are rejected; snapshot text is kept only as text', {}, 'lab', () => { const o = sanitizeImportedState({ population: 'bogus', mode: 'x', support: '<img>', na: '<b>', cl: 99, snapshots: [{ time: 't', event: '<i>', ph: 7.4, pco2: 40, hco3: 24, sbe: 0, na: 140, cl: 104, sida: 42, sig: 0, lac: 1 }, { event: 'bad' }] }); return o.population === undefined && o.mode === undefined && o.support === undefined && o.na === undefined && o.cl === 99 && o.snapshots.length === 1 && o.snapshots[0].event === '<i>'; });
+      testCase('Cross-check: pure chronic respiratory acidosis is not a HH/Steward disorder disagreement', { pco2: 60, ph: 7.34 }, 'lab', d => !/differs/.test(crossCheckNote(d, interpretHH(d), interpretStewart(d))));
+      testCase('Cross-check: high-SIG + vomiting (t4) is agreement', { ...v3Cases.t4.values }, 'lab', d => !/differs/.test(crossCheckNote(d, interpretHH(d), interpretStewart(d))));
+      testCase('Harmonization: K 5.6 does not trigger cation alkalosis', { k: 5.6, cl: 112, ph: 7.28 }, 'lab', d => !/cation alkalosis/i.test(interpretStewart(d).detail));
+      testCase('Evidence band: mid-Winter PaCO₂ is "Appropriate", band edge is "Borderline"', { pco2: 24, ph: 7.25, cl: 112 }, 'lab', d => /Appropriate/.test(interpretHH({ ...d, effPco2: 1.5 * d.tradHco3 + 8 }).detail) && /Borderline/.test(interpretHH({ ...d, effPco2: 1.5 * d.tradHco3 + 6.1 }).detail));
+      testCase('Scenario 13: SBE Residual bounded', { cl: 115 }, 'sim', d => Math.abs(d.sbeResidual) < 2.5);
+      const passed = results.filter(r => r.pass).length, box = document.getElementById('selftest-results');
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="font-bold text-white mb-1">Validation Suite: ${passed} / ${results.length} Passed</div>` + results.map(r => `<div class="flex items-center gap-2 text-[11px] ${r.pass ? 'text-emerald-400' : 'text-rose-400 font-bold'}"><span>${r.pass ? '✓' : '✗'}</span><span>${r.name}</span></div>`).join('');
+    }
+    document.getElementById('btn-run-selftest').addEventListener('click', runValidationSuite);
+
+    function syncInputsFromState() {
+      [['pco2', state.pco2, 0], ['pao2', state.pao2, 0], ['fio2', state.fio2, 0], ['temp', state.temp, 1], ['hb', state.hb, 1], ['age', state.age, 0], ['weight', state.weight, 0], ['na', state.na, 0], ['cl', state.cl, 0], ['k', state.k, 1], ['lac', state.lac, 1], ['uma', state.uma, 1], ['ph', state.ph, 2]].forEach(([k, v, d]) => {
+        const inp = document.getElementById(`in-${k}`), rng = document.getElementById(`rng-${k}`);
+        if (inp && document.activeElement !== inp) inp.value = Number(v).toFixed(d);
+        if (rng && document.activeElement !== rng) rng.value = v;
+      });
+      const caVal = state.divUnit === 'meq' ? state.ca : state.ca / 2.0, mgVal = state.divUnit === 'meq' ? state.mg : state.mg / 2.0;
+      const inCa = document.getElementById('in-ca'), rngCa = document.getElementById('rng-ca'), inMg = document.getElementById('in-mg'), rngMg = document.getElementById('rng-mg');
+      if (inCa && document.activeElement !== inCa) inCa.value = caVal.toFixed(state.divUnit === 'meq' ? 1 : 2);
+      if (rngCa && document.activeElement !== rngCa) rngCa.value = caVal;
+      if (inMg && document.activeElement !== inMg) inMg.value = mgVal.toFixed(state.divUnit === 'meq' ? 1 : 2);
+      if (rngMg && document.activeElement !== rngMg) rngMg.value = mgVal;
+      ['glu', 'bun', 'etoh', 'una', 'uk', 'ucl', 'uph', 'uosm', 'uurea', 'uglu', 'baropress', 'rq', 'peep', 'agNormal'].forEach(k => { const el = document.getElementById(`in-${k}`); if (el && document.activeElement !== el) el.value = state[k] ?? ''; });
+      const osmEl = document.getElementById('in-osm'); if (osmEl && document.activeElement !== osmEl) osmEl.value = state.osm_meas;
+      const albVal = state.unit === 'us' ? state.alb_gdl : state.alb_gdl * 10, phosVal = state.unit === 'us' ? state.phos_mgdl : state.phos_mgdl / 3.097;
+      const inAlb = document.getElementById('in-alb'), rngAlb = document.getElementById('rng-alb'), inPhos = document.getElementById('in-phos'), rngPhos = document.getElementById('rng-phos');
+      if (inAlb && document.activeElement !== inAlb) inAlb.value = state.unit === 'us' ? albVal.toFixed(1) : albVal.toFixed(0);
+      if (rngAlb && document.activeElement !== rngAlb) rngAlb.value = albVal;
+      if (inPhos && document.activeElement !== inPhos) inPhos.value = state.unit === 'us' ? phosVal.toFixed(1) : phosVal.toFixed(2);
+      if (rngPhos && document.activeElement !== rngPhos) rngPhos.value = phosVal;
+      const hco3El = document.getElementById('in-hco3'); if (hco3El && document.activeElement !== hco3El) hco3El.value = Number.isFinite(state.meas_hco3) ? state.meas_hco3 : '';
+      const nh4El = document.getElementById('in-unh4'); if (nh4El && document.activeElement !== nh4El) nh4El.value = Number.isFinite(state.unh4) ? state.unh4 : '';
+      const supEl = document.getElementById('in-support'); if (supEl) supEl.value = state.support || 'none';
+      const popEl = document.getElementById('sel-population'); if (popEl) popEl.value = state.population;
+    }
+
+    function bindControl(key, stateKey) {
+      const inp = document.getElementById(`in-${key}`), rng = document.getElementById(`rng-${key}`);
+      const h = (raw, fromInp) => {
+        const num = parseFloat(raw); if (!Number.isFinite(num)) return;
+        state[stateKey] = num; state.lastEvent = 'Manual'; if (key === 'pco2') state.basePco2ForVe = num;
+        if (key === 'ph' && state.mode !== 'lab') setMode('lab');
+        if (key === 'uma' && state.mode !== 'sim') setMode('sim');
+        if (fromInp && rng) rng.value = num; if (!fromInp && inp) inp.value = raw;
+        renderAll();
+      };
+      if (inp) { inp.addEventListener('input', e => h(e.target.value, true)); inp.addEventListener('change', e => h(e.target.value, true)); }
+      if (rng) rng.addEventListener('input', e => { const num = parseFloat(e.target.value); if (!Number.isFinite(num)) return; state[stateKey] = num; state.lastEvent = 'Manual'; if (key === 'pco2') state.basePco2ForVe = num; if (key === 'ph' && state.mode !== 'lab') setMode('lab'); if (key === 'uma' && state.mode !== 'sim') setMode('sim'); if (inp) inp.value = e.target.value; scheduleRender(); });
+    }
+    ['pco2', 'pao2', 'fio2', 'temp', 'hb', 'age', 'weight', 'na', 'cl', 'k', 'lac', 'uma', 'ph'].forEach(k => bindControl(k, k));
+    ['ca', 'mg'].forEach(k => {
+      const inp = document.getElementById(`in-${k}`), rng = document.getElementById(`rng-${k}`);
+      const h = (raw, fromInp) => { const v = parseFloat(raw); if (!Number.isFinite(v)) return; state[k] = state.divUnit === 'meq' ? v : v * 2.0; if (fromInp) rng.value = v; else inp.value = raw; renderAll(); };
+      inp.addEventListener('input', e => h(e.target.value, true)); inp.addEventListener('change', e => h(e.target.value, true)); rng.addEventListener('input', e => h(e.target.value, false));
+    });
+    document.getElementById('btn-divalent-unit').addEventListener('click', () => {
+      state.divUnit = state.divUnit === 'meq' ? 'mmol' : 'meq';
+      const isMeq = state.divUnit === 'meq';
+      document.getElementById('btn-divalent-unit').textContent = `Ca/Mg: ${isMeq ? 'mEq/L' : 'mmol/L'}`;
+      document.querySelectorAll('.unit-div').forEach(el => el.textContent = isMeq ? 'mEq/L' : 'mmol/L');
+      const setBounds = (id, min, max, step) => { const el = document.getElementById(id); if (el) { el.min = min; el.max = max; el.step = step; } };
+      setBounds('in-ca', isMeq ? '0.4' : '0.2', isMeq ? '5.0' : '2.5', isMeq ? '0.1' : '0.05');
+      setBounds('rng-ca', isMeq ? '0.5' : '0.25', isMeq ? '4.0' : '2.0', isMeq ? '0.1' : '0.05');
+      setBounds('in-mg', isMeq ? '0.2' : '0.1', isMeq ? '5.0' : '2.5', isMeq ? '0.1' : '0.05');
+      setBounds('rng-mg', isMeq ? '0.3' : '0.15', isMeq ? '5.0' : '2.5', isMeq ? '0.1' : '0.05');
+      syncInputsFromState(); renderAll();
+    });
+
+    document.getElementById('in-hco3').addEventListener('input', e => { const v = parseFloat(e.target.value); state.meas_hco3 = Number.isFinite(v) ? v : null; renderAll(); });
+    document.getElementById('btn-sync-ph-hh').addEventListener('click', () => {
+      const hco3Val = state.meas_hco3; if (!Number.isFinite(hco3Val) || hco3Val <= 0) { showToast('Enter Lab HCO₃⁻ first'); return; }
+      const pco2_37 = (state.sampleType === 'vbg') ? Math.max(10, state.pco2 - 4.0) : state.pco2;
+      const solvedPh = calcPH37fromHCO3(hco3Val, pco2_37);
+      state.ph = state.sampleType === 'vbg' ? solvedPh - 0.03 : solvedPh; syncInputsFromState(); renderAll(); showToast('Solved pH from HCO₃⁻');
+    });
+
+    ['in-alb', 'rng-alb'].forEach(id => { const el = document.getElementById(id), h = e => { const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; state.alb_gdl = state.unit === 'us' ? v : v / 10.0; document.getElementById(id === 'in-alb' ? 'rng-alb' : 'in-alb').value = v; renderAll(); }; el.addEventListener('input', h); el.addEventListener('change', h); });
+    ['in-phos', 'rng-phos'].forEach(id => { const el = document.getElementById(id), h = e => { const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; state.phos_mgdl = state.unit === 'us' ? v : v * 3.097; document.getElementById(id === 'in-phos' ? 'rng-phos' : 'in-phos').value = v; renderAll(); }; el.addEventListener('input', h); el.addEventListener('change', h); });
+    ['glu', 'bun', 'etoh', 'osm'].forEach((k, idx) => { const keys = ['glu', 'bun', 'etoh', 'osm_meas'], el = document.getElementById(`in-${k}`), h = e => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { state[keys[idx]] = v; renderAll(); } }; el.addEventListener('input', h); el.addEventListener('change', h); });
+    ['una', 'uk', 'ucl', 'uph', 'uosm', 'uurea', 'uglu', 'baropress', 'rq', 'peep', 'agNormal'].forEach(k => { const el = document.getElementById(`in-${k}`), h = e => { const v = parseFloat(e.target.value); if (k === 'agNormal' && e.target.value.trim() === '') { state.agNormal = null; renderAll(); } else if (Number.isFinite(v)) { state[k] = v; renderAll(); } }; el.addEventListener('input', h); el.addEventListener('change', h); });
+    document.getElementById('in-support').addEventListener('change', e => { state.support = e.target.value; renderAll(); });
+    document.getElementById('in-unh4').addEventListener('input', e => { const v = parseFloat(e.target.value); state.unh4 = Number.isFinite(v) ? v : null; renderAll(); });
+
+        function getPopNormals(popKey) {
+      const pop = POPULATIONS[popKey] || POPULATIONS.adult;
+      return { ...NORMAL, na: pop.naRef, cl: pop.clRef, pco2: pop.pco2Ref, alb_gdl: pop.albRef, phos_mgdl: pop.phosRef, weight: pop.defWt, ph: Number(calcPH37fromHCO3(pop.hco3Ref, pop.pco2Ref).toFixed(2)) };
+    }
+    function labsAreUntouched(popKey) {
+      const ref = getPopNormals(popKey);
+      return Object.keys(NORMAL).every(k => k === 'ph' || k === 'weight' || (typeof NORMAL[k] === 'number' ? Math.abs((Number(state[k]) || 0) - ref[k]) < 1e-9 : (state[k] ?? null) === (ref[k] ?? null)));
+    }
+    document.getElementById('sel-population').addEventListener('change', e => {
+      const untouched = labsAreUntouched(state.population);
+      state.population = e.target.value;
+      const pop = POPULATIONS[state.population];
+      if (untouched) {
+        Object.assign(state, getPopNormals(state.population));
+        state.basePco2ForVe = state.pco2;
+        state.lastEvent = `Pop: ${pop.label}`;
+        showToast(`Loaded ${pop.label} normal labs`);
+      } else {
+        state.weight = pop.defWt;
+        showToast(`Population: ${pop.label} — your entered labs were kept ("Normals" loads ${pop.label} values)`);
+      }
+      syncInputsFromState(); renderAll();
+    });
+
+    document.getElementById('btn-parse-labs').addEventListener('click', () => {
+      const txt = document.getElementById('in-quick-paste').value.trim(); if (!txt) return;
+      const slash = txt.match(/(\d\.\d{1,2})\s*\/\s*(\d{2,3})\s*\/\s*(\d{3})\s*\/\s*(\d{2,3})/);
+      if (slash) { state.ph = parseFloat(slash[1]); state.pco2 = parseFloat(slash[2]); state.na = parseFloat(slash[3]); state.cl = parseFloat(slash[4]); setMode('lab'); }
+      const map = [[/\bp[hH]\b\s*[:=]?\s*(\d\.\d{1,2})/, 'ph', true], [/\bp[a]?co2\b\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)/i, 'pco2', false], [/\bna\b\s*[:=]?\s*(\d{3}(?:\.\d+)?)/i, 'na', false], [/\bcl\b\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)/i, 'cl', false], [/\bk\b\s*[:=]?\s*(\d(?:\.\d+)?)/i, 'k', false], [/\blac(?:tate)?\b\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i, 'lac', false], [/\balb(?:umin)?\b\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i, 'alb_gdl', false], [/\bphos(?:phate)?\b\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i, 'phos_mgdl', false]];
+      let foundPh = Boolean(slash);
+      map.forEach(([rx, key, isPh]) => { const m = txt.match(rx); if (m) { let v = parseFloat(m[1]); if (key === 'alb_gdl' && v >= 10) v /= 10; state[key] = v; if (isPh) foundPh = true; } });
+      const hco3Match = txt.match(/\bhco3\b\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i);
+      if (hco3Match) { const hVal = parseFloat(hco3Match[1]); state.meas_hco3 = hVal; document.getElementById('in-hco3').value = hVal; if (!foundPh) { const pco2_37 = state.sampleType === 'vbg' ? Math.max(10, state.pco2 - 4.0) : state.pco2; const solvedPh = calcPH37fromHCO3(hVal, pco2_37); state.ph = Number((state.sampleType === 'vbg' ? solvedPh - 0.03 : solvedPh).toFixed(2)); foundPh = true; } } else { state.meas_hco3 = null; document.getElementById('in-hco3').value = ''; }
+      if (foundPh && state.mode !== 'lab') setMode('lab');
+      state.basePco2ForVe = state.pco2; state.lastEvent = 'Parsed Labs'; syncInputsFromState(); renderAll(); showToast('Parsed lab values');
+    });
+
+    function setMode(mode) {
+      state.mode = mode;
+      const btn = document.getElementById('btn-toggle-autosolve');
+      if (mode === 'sim') {
+        btn.textContent = 'Auto-Solve: ON';
+        btn.className = 'px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 hover:bg-amber-500/30';
+      } else {
+        btn.textContent = 'Measured pH (Lab)';
+        btn.className = 'px-2 py-0.5 text-[10px] font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/35 hover:bg-sky-500/30';
+      }
+      renderAll();
+    }
+    document.getElementById('btn-toggle-autosolve').addEventListener('click', () => {
+      if (state.mode === 'sim') { state.ph = Number(computeAll().ph.toFixed(2)); setMode('lab'); }
+      else setMode('sim');
+    });
+
+    function applySampleTypeUI() {
+      document.getElementById('btn-sample-type').textContent = `Sample: ${state.sampleType.toUpperCase()}`;
+      document.getElementById('badge-sample-type').textContent = state.sampleType === 'vbg' ? '(VBG→ABG)' : '(ABG)';
+      document.getElementById('lbl-measured-sample').textContent = state.sampleType === 'vbg' ? 'Venous' : 'Arterial';
+    }
+    document.getElementById('btn-sample-type').addEventListener('click', () => {
+      state.sampleType = state.sampleType === 'abg' ? 'vbg' : 'abg';
+      applySampleTypeUI(); renderAll();
+    });
+
+    document.getElementById('btn-baseline-lock').addEventListener('click', () => {
+      if (state.baseline) { state.baseline = null; document.getElementById('lbl-baseline').textContent = 'Lock Δ'; }
+      else { state.baseline = computeAll(); document.getElementById('lbl-baseline').textContent = 'Clear Δ'; showToast('Baseline locked'); }
+      renderAll();
+    });
+
+    function setBlind(flag) {
+      state.blind = flag;
+      document.getElementById('lbl-blind-mode').textContent = flag ? 'Quiz: On' : 'Quiz: Off';
+      ['diag-integrated-card', 'diag-hh-card', 'diag-stewart-card', 'clinical-pearls-card'].forEach(id => document.getElementById(id).classList.toggle('blur-blind', flag));
+      document.getElementById('blind-overlay').classList.toggle('hidden', !flag);
+      document.getElementById('blind-hint').classList.toggle('hidden', !flag);
+    }
+    document.getElementById('btn-blind-mode').addEventListener('click', () => setBlind(!state.blind));
+    document.getElementById('btn-reveal-blind').addEventListener('click', () => setBlind(false));
+    document.getElementById('btn-reveal-blind-2').addEventListener('click', () => setBlind(false));
+
+    document.getElementById('btn-unit-toggle').addEventListener('click', () => {
+      state.unit = state.unit === 'us' ? 'si' : 'us';
+      document.getElementById('unit-label').textContent = state.unit === 'us' ? 'US' : 'SI';
+      document.querySelectorAll('.unit-alb').forEach(el => el.textContent = state.unit === 'us' ? 'g/dL' : 'g/L');
+      document.querySelectorAll('.unit-phos').forEach(el => el.textContent = state.unit === 'us' ? 'mg/dL' : 'mmol/L');
+      const si = state.unit === 'si', setAttrs = (id, o) => { const el = document.getElementById(id); if (el) Object.entries(o).forEach(([k, v]) => el.setAttribute(k, v)); };
+      setAttrs('rng-alb', si ? { min: 5, max: 65, step: 1 } : { min: 0.5, max: 6.5, step: 0.1 }); setAttrs('in-alb', si ? { min: 3, max: 80, step: 1 } : { min: 0.3, max: 8, step: 0.1 });
+      setAttrs('rng-phos', si ? { min: 0.15, max: 3.9, step: 0.05 } : { min: 0.5, max: 12, step: 0.1 }); setAttrs('in-phos', si ? { min: 0.1, max: 6.5, step: 0.05 } : { min: 0.3, max: 20, step: 0.1 });
+      syncInputsFromState(); renderAll();
+    });
+
+    function switchViz(target) {
+      state.viz = target;
+      document.querySelectorAll('.viz-tab').forEach(b => {
+        const active = b.dataset.viz === target;
+        if (b.classList.contains('nav-item')) b.classList.toggle('nav-item-active', active);
+        else { b.classList.toggle('tab-active', active); b.classList.toggle('tab-inactive', !active); }
+      });
+      ['nomogram', 'components', 'gamblegram', 'sensitivity', 'serial', 'equations'].forEach(v => document.getElementById(`viz-${v}`).classList.toggle('hidden', v !== target));
+      if (target === 'components' && chartComponents) chartComponents.resize();
+      if (target === 'gamblegram' && chartGamblegram) chartGamblegram.resize();
+      if (target === 'sensitivity' && chartSensitivity) chartSensitivity.resize();
+      if (target === 'serial' && chartSerial) chartSerial.resize();
+      if (target === 'nomogram') drawClassicNomogram(computeAll());
+      const vc = document.getElementById('viz-card'); if (vc) vc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    document.querySelectorAll('.viz-tab').forEach(btn => btn.addEventListener('click', () => switchViz(btn.dataset.viz)));
+
+    const PRESETS = {
+      normal: { ...NORMAL },
+      sepsis_aki: { ...NORMAL, pco2: 36, pao2: 72, fio2: 50, temp: 38.5, hb: 9.5, na: 136, k: 5.3, ca: 1.9, mg: 1.4, cl: 104, lac: 5.4, uma: 7.5, alb_gdl: 1.7, phos_mgdl: 6.2, bun: 58, glu: 185, osm_meas: 302, ph: 7.26 },
+      dka_saline: { ...NORMAL, pco2: 24, pao2: 105, fio2: 28, temp: 36.5, hb: 13.5, na: 134, k: 4.9, cl: 108, lac: 2.0, uma: 11.5, alb_gdl: 3.6, phos_mgdl: 4.8, glu: 480, bun: 34, osm_meas: 310, ph: 7.14 },
+      toxic_vomit: { ...NORMAL, pco2: 31, pao2: 98, fio2: 21, na: 138, k: 3.3, cl: 85, lac: 2.4, uma: 17.5, alb_gdl: 4.4, phos_mgdl: 3.6, glu: 110, bun: 22, osm_meas: 328, ucl: 14, ph: 7.36 },
+      copd_diuretic: { ...NORMAL, pco2: 68, pao2: 62, fio2: 28, temp: 37.2, hb: 16.5, na: 142, k: 3.1, cl: 88, lac: 1.1, uma: 0.0, alb_gdl: 4.1, phos_mgdl: 3.3, ph: 7.42 },
+      salicylate_hypo: { ...NORMAL, pco2: 20, pao2: 110, fio2: 21, temp: 35.0, na: 139, k: 3.6, cl: 101, lac: 3.1, uma: 9.5, alb_gdl: 4.0, phos_mgdl: 3.5, glu: 85, bun: 18, osm_meas: 294, ph: 7.46 },
+      cirrhosis_hrs: { ...NORMAL, pco2: 29, pao2: 88, fio2: 21, hb: 9.0, na: 129, k: 3.8, cl: 105, lac: 2.6, uma: 3.0, alb_gdl: 1.9, phos_mgdl: 2.8, una: 12, uk: 22, ucl: 58, ph: 7.35 }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset]; if (!p) return;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('nav-item-active'));
+      btn.classList.add('nav-item-active');
+      Object.assign(state, p, { sampleType: 'abg' }); applySampleTypeUI(); state.basePco2ForVe = state.pco2; state.lastEvent = btn.textContent.trim(); syncInputsFromState(); renderAll();
+    }));
+    document.getElementById('btn-random-case').addEventListener('click', () => {
+      const keys = Object.keys(PRESETS).filter(k => k !== 'normal');
+      Object.assign(state, PRESETS[keys[Math.floor(Math.random() * keys.length)]], { sampleType: 'abg' }); applySampleTypeUI();
+      state.basePco2ForVe = state.pco2; state.lastEvent = 'Quiz Case'; setBlind(true); syncInputsFromState(); renderAll();
+    });
+    document.getElementById('btn-pop-normals').addEventListener('click', () => {
+      const prev = { ...state };
+      Object.assign(state, getPopNormals(state.population), { sampleType: 'abg' }); applySampleTypeUI(); state.basePco2ForVe = state.pco2; state.lastEvent = `Pop: ${POPULATIONS[state.population].label}`; syncInputsFromState(); renderAll();
+      showToast(`Loaded ${POPULATIONS[state.population].label} normals`, () => { Object.assign(state, prev); applySampleTypeUI(); syncInputsFromState(); renderAll(); });
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      const prev = { ...state };
+      Object.assign(state, getPopNormals(state.population), { sampleType: 'abg' }); applySampleTypeUI(); state.basePco2ForVe = state.pco2; state.lastEvent = 'Reset'; syncInputsFromState(); renderAll();
+      showToast('Reset to population normals', () => { Object.assign(state, prev); applySampleTypeUI(); syncInputsFromState(); renderAll(); });
+    });
+
+    const numOr = (id, def) => { const v = parseFloat(document.getElementById(id).value); return Number.isFinite(v) ? v : def; };
+    function applyFluidVolume(dv, fNa, fCl, fK, fCa, fMg, fAlb, label) {
+      const v0 = Math.max(0.7, 0.20 * state.weight), vt = v0 + dv;
+      state.na = Number(((state.na * v0 + fNa * dv) / vt).toFixed(1)); state.cl = Number(((state.cl * v0 + fCl * dv) / vt).toFixed(1));
+      state.k = Number(((state.k * v0 + fK * dv) / vt).toFixed(1));
+      state.ca = Number(((state.ca * v0 + fCa * dv) / vt).toFixed(1));
+      state.mg = Number(((state.mg * v0 + fMg * dv) / vt).toFixed(1));
+      state.lac = Number(((state.lac * v0) / vt).toFixed(1)); state.uma = Number(((state.uma * v0) / vt).toFixed(1));
+      state.alb_gdl = Number(((state.alb_gdl * v0 + fAlb * dv) / vt).toFixed(1));
+      state.phos_mgdl = Number(((state.phos_mgdl * v0) / vt).toFixed(1));
+      state.lastEvent = label; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll();
+    }
+    document.getElementById('btn-fluid-nacl').addEventListener('click', () => applyFluidVolume(2, 154, 154, 0, 0, 0, 0, '+2L 0.9% NaCl'));
+    document.getElementById('btn-fluid-rl').addEventListener('click', () => applyFluidVolume(2, 130, 109, 4, 1.5, 0, 0, '+2L Balanced (post-metab.)'));
+    document.getElementById('btn-fluid-nahco3').addEventListener('click', () => { const v0 = Math.max(0.7, 0.20 * state.weight); state.na = Math.min(175, Math.round(state.na + 100 / v0)); state.lastEvent = '+100 NaHCO3'; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll(); });
+    document.getElementById('btn-toggle-crrt').addEventListener('click', () => document.getElementById('crrt-panel').classList.toggle('hidden'));
+    ['crrt-na', 'crrt-k', 'crrt-hco3'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+      const dNa = numOr('crrt-na', 140), dK = numOr('crrt-k', 4.0), dHco3 = numOr('crrt-hco3', 32);
+      document.getElementById('crrt-cl').value = Math.max(80, Math.round(dNa + dK - dHco3));
+    }));
+    document.getElementById('btn-apply-crrt').addEventListener('click', () => {
+      const dose = parseFloat(document.getElementById('crrt-dose').value) || 25, hrs = parseFloat(document.getElementById('crrt-hrs').value) || 12;
+      const dNa = numOr('crrt-na', 140), dK = numOr('crrt-k', 4.0), dHco3 = numOr('crrt-hco3', 32);
+      const dCl = numOr('crrt-cl', Math.round(dNa + dK - dHco3));
+      const vEcf = Math.max(5.0, 0.20 * state.weight), f = 1 - Math.exp(-(dose * state.weight * hrs / 1000.0) / vEcf);
+      state.na = Math.round(state.na + f * (dNa - state.na)); state.k = Number((state.k + f * (dK - state.k)).toFixed(1)); state.cl = Math.round(state.cl + f * (dCl - state.cl));
+      state.uma = Number((state.uma * (1 - f * 0.85)).toFixed(1)); state.lac = Number((state.lac + f * (1.2 - state.lac) * 0.7).toFixed(1)); state.phos_mgdl = Number((state.phos_mgdl + f * (3.4 - state.phos_mgdl) * 0.65).toFixed(1));
+      state.lastEvent = `CRRT ${hrs}h`; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll(); showToast(`Simulated ${hrs}h CRRT`);
+    });
+    document.getElementById('btn-int-loop').addEventListener('click', () => { state.cl = Math.max(75, state.cl - 8); state.k = Number(Math.max(2.2, state.k - 0.5).toFixed(1)); state.alb_gdl = Number(Math.min(6.0, state.alb_gdl + 0.3).toFixed(1)); state.lastEvent = 'Loop Diuretic'; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll(); showToast('Simulated Loop Diuretic'); });
+    document.getElementById('btn-int-acetaz').addEventListener('click', () => { state.cl = Math.min(135, state.cl + 6); state.na = Math.max(120, state.na - 2); state.lastEvent = 'Acetazolamide'; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll(); showToast('Simulated Acetazolamide'); });
+    document.getElementById('btn-toggle-mixer').addEventListener('click', () => document.getElementById('custom-mixer-panel').classList.toggle('hidden'));
+    const FLUID_RECIPES = { nacl: { na: 154, cl: 154, k: 0, ca: 0, mg: 0, alb: 0 }, rl: { na: 130, cl: 109, k: 4, ca: 1.5, mg: 0, alb: 0 }, plasmalyte: { na: 140, cl: 98, k: 5, ca: 0, mg: 3, alb: 0 }, alb5: { na: 145, cl: 145, k: 0, ca: 0, mg: 0, alb: 5.0 }, nahco3: { na: 150, cl: 0, k: 0, ca: 0, mg: 0, alb: 0 } };
+    ['mix-na', 'mix-cl', 'mix-k', 'mix-alb'].forEach(id => document.getElementById(id).addEventListener('input', () => { document.getElementById('mix-preset').value = 'custom'; }));
+    document.getElementById('mix-preset').addEventListener('change', e => { const r = FLUID_RECIPES[e.target.value]; if (!r) return; document.getElementById('mix-na').value = r.na; document.getElementById('mix-cl').value = r.cl; document.getElementById('mix-k').value = r.k; document.getElementById('mix-alb').value = r.alb; });
+    document.getElementById('btn-apply-infusion').addEventListener('click', () => { const dv = parseFloat(document.getElementById('mix-vol').value) || 1.0; const preset = FLUID_RECIPES[document.getElementById('mix-preset').value]; const fCa = preset ? preset.ca : 0, fMg = preset ? preset.mg : 0; applyFluidVolume(dv, parseFloat(document.getElementById('mix-na').value) || 0, parseFloat(document.getElementById('mix-cl').value) || 0, parseFloat(document.getElementById('mix-k').value) || 0, fCa, fMg, parseFloat(document.getElementById('mix-alb').value) || 0, `+${dv.toFixed(1)}L Custom`); showToast(`Applied ${dv.toFixed(2)} L`); });
+    document.getElementById('rng-ve').addEventListener('input', e => { const ve = parseFloat(e.target.value) || 1.0; document.getElementById('lbl-ve').textContent = `${ve.toFixed(2)}×`; state.pco2 = Math.min(100, Math.max(15, Math.round(state.basePco2ForVe / ve))); state.lastEvent = `Vent ${ve.toFixed(2)}×`; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll(); });
+
+    document.getElementById('btn-save-snapshot').addEventListener('click', () => { const d = computeAll(); const snapType = state.mode === 'lab' ? 'Measured' : 'Simulated'; state.snapshots.push({ time: new Date().toTimeString().slice(0, 8), event: `${snapType}: ${state.lastEvent}`, ph: d.ph, pco2: d.effPco2, hco3: d.hco3, sbe: d.sbe, na: state.na, cl: state.cl, sida: d.sida, sig: d.sig, lac: state.lac }); renderSnapshots(); showToast(`Saved Snapshot #${state.snapshots.length}`); });
+    document.getElementById('btn-clear-snapshots').addEventListener('click', () => { state.snapshots = []; renderSnapshots(); });
+
+    function copyText(text) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('Consult note copied')).catch(() => fallbackCopy(text)); else fallbackCopy(text); }
+    function fallbackCopy(text) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Consult note copied'); } catch (e) {} document.body.removeChild(ta); }
+    document.getElementById('btn-share-link').addEventListener('click', () => {
+      try {
+        const payload = btoa(unescape(encodeURIComponent(JSON.stringify(pickPersistState({ ...state, snapshots: state.snapshots.slice(-10) })))));
+        location.hash = '#s=' + payload;
+        copyText(location.href);
+        showToast('Shareable URL copied');
+      } catch (e) { showToast('Could not encode share URL'); }
+    });
+    document.getElementById('btn-copy-note').addEventListener('click', () => { const d = computeAll(), hh = interpretHH(d), st = interpretStewart(d); copyText([`ACID-BASE SUMMARY (${d.pop.label}, ${state.sampleType.toUpperCase()})`, `pH ${d.ph.toFixed(2)} | PaCO2 ${d.effPco2.toFixed(1)} | HCO3 ${d.hco3.toFixed(1)} | SBE ${d.sbe.toFixed(1)}`, `HH: ${hh.title} — ${hh.detail}`, `Steward: SIDa ${d.sida.toFixed(1)} | SIDe ${d.side.toFixed(1)} | SIG ${d.sig.toFixed(1)}`, `Drivers: ${st.title} — ${st.detail}`].join('\n')); });
+    document.getElementById('btn-export-csv').addEventListener('click', () => { const d = computeAll(), hh = interpretHH(d), st = interpretStewart(d), rows = [['Section','Param','Value'],['ABG','Population',d.pop.label],['ABG','Sample',state.sampleType.toUpperCase()],['ABG','pH_37',d.ph.toFixed(2)],['ABG','pH_Temp',d.phT.toFixed(2)],['ABG','PaCO2_37',d.effPco2.toFixed(1)],['ABG','HCO3_HH',d.hco3.toFixed(1)],['ABG','SBE',d.sbe.toFixed(1)],['ABG','SBE_Residual',d.sbeResidual.toFixed(2)],['Steward','SIDi',d.sidi.toFixed(1)],['Steward','Partial_SIDa',d.sida.toFixed(1)],['Steward','SIDe',d.side.toFixed(1)],['Steward','Atot',d.atot.toFixed(1)],['Steward','SIG',d.sig.toFixed(1)],['Trad','AG_corr',d.agCorr.toFixed(1)],['Trad','Delta_Delta',d.deltaDeltaText],['Interp','HH',hh.title],['Interp','Steward',st.title],...state.snapshots.map((sn,i)=>['Snapshot_'+(i+1),sn.event,`${sn.time} pH=${sn.ph.toFixed(2)} PaCO2=${sn.pco2.toFixed(0)} HCO3=${sn.hco3.toFixed(1)} SIDa=${sn.sida.toFixed(1)} SIG=${sn.sig.toFixed(1)}`])]; const blob = new Blob([rows.map(r => r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'steward_hh_acid_base.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('Exported full CSV'); });
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+    // V3 Blocks
+    const v3Extra = { uhco3: null, ucr: null, scr: null, tca: null, naFactor: 1.6, activeCase: null };
+    const v3Cases = {
+      t1: { label: 'Sepsis + AKI + Hypoalbuminemia (Mixed)', pop: 'adult', values: { pco2: 24, na: 136, k: 5.3, cl: 106, lac: 5.4, alb_gdl: 1.7, phos_mgdl: 6.2, ph: 7.31 }, stem: '64M with urosepsis & AKI: pH 7.31, PaCO₂ 24, Na 136, K 5.3, Cl 106, Lac 5.4, Alb 1.7 g/dL, Phos 6.2 mg/dL. The uncorrected AG looks only modestly raised. What is it hiding?', answer: 'Metabolic acidosis with a masked anion gap: (1) High-SIG / lactic / hyperphosphatemic acidosis (SIG ≈ 9, Lac −4.2, Phos −1.6) with relative hyperchloremia (Cl_corr ≈ 109, −5.1). (2) Hypoalbuminemic alkalosis (+7.0 mEq/L) hides it: AG 18 becomes AG_corr 24. (3) HCO₃⁻ ≈ 12 gives a Winter’s PaCO₂ of 24–28, so PaCO₂ 24 is appropriate compensation at the lower edge, not a separate respiratory alkalosis (a lower value would be).' },
+      t2: { label: 'DKA + Vomiting + COPD (Triple)', pop: 'adult', values: { pco2: 52, na: 134, k: 3.4, cl: 86, lac: 2.1, alb_gdl: 4.3, ph: 7.36, glu: 510, osm_meas: 312 }, stem: '58F with COPD & T1DM presents with 3 days of intractable vomiting and missed insulin: pH 7.36, PaCO₂ 52, Na 134, Cl 86, K 3.4, Lac 2.1, Alb 4.3, Glu 510. Why is pH 7.36?', answer: 'Three opposing processes: (1) Chronic respiratory acidosis from COPD (PaCO₂ 52; expected HCO₃⁻ ≈ 29, observed 29). (2) Ketoacidosis / high-SIG acidosis (AG_corr ≈ 18, SIG ≈ 6). (3) Hypochloremic metabolic alkalosis from vomiting (Cl_corr ≈ 90, +14 mEq/L). HCO₃⁻ is not low despite the raised AG, so Δ/Δ cannot be calculated (the app shows N/A), which itself points to a concurrent metabolic alkalosis. The acidifying and alkalinizing effects offset, giving a deceptively near-normal pH.' },
+      t3: { label: 'Salicylate + Vomiting + Pulmonary Edema', pop: 'adult', values: { pco2: 21, na: 139, k: 3.2, cl: 91, lac: 3.4, alb_gdl: 4.1, ph: 7.47, pao2: 64, fio2: 40 }, stem: '29F after intentional aspirin overdose with recurrent emesis and crackles: pH 7.47, PaCO₂ 21, Na 139, Cl 91, Lac 3.4, Alb 4.1, PaO₂ 64 on 40% O₂. Deconstruct.', answer: 'Three processes: (1) Primary respiratory alkalosis (central stimulation by salicylate): PaCO₂ 21 is below Winter’s 29–33 for HCO₃⁻ ≈ 15. (2) Large high-SIG acidosis (AG 33, SIG ≈ 18; lactate explains only −2.2). (3) Hypochloremic alkalosis from vomiting (Cl_corr ≈ 92, +12 mEq/L; Δ/Δ 2.2). The P/F ratio of 160 points to salicylate-associated non-cardiogenic pulmonary edema.' },
+      t4: { label: 'Ethylene Glycol + EtOH Ketoacidosis + Vomiting', pop: 'adult', values: { pco2: 28, na: 138, k: 3.5, cl: 88, lac: 2.6, alb_gdl: 4.2, ph: 7.34, etoh: 92, glu: 88, bun: 16, osm_meas: 342 }, stem: '44M found with emesis: pH 7.34, PaCO₂ 28, Na 138, Cl 88, Lac 2.6, EtOH 92, Meas Osm 342 mOsm/kg. Explain the osmolal gap and acid-base state.', answer: 'Toxic-alcohol picture: (1) Severe high-SIG acidosis (AG 35, SIG ≈ 22) with an osmolal gap of ≈ 35 even after the EtOH/4.6 correction (≈ 20 mOsm), which suggests ethylene glycol or methanol; alcoholic ketoacidosis may coexist. (2) Hypochloremic alkalosis from vomiting (Cl_corr ≈ 89, +15 mEq/L) holds the pH near 7.34. (3) PaCO₂ 28 sits at the lower limit of Winter’s 28–32, so respiratory compensation is appropriate to marginally excessive. Treat on the gap and clinical suspicion; do not wait for confirmatory levels.' },
+      t5: { label: 'Cirrhosis + SBP + Furosemide + Encephalopathy', pop: 'adult', values: { pco2: 26, na: 128, k: 3.1, cl: 87, lac: 4.9, alb_gdl: 1.6, ph: 7.48, osm_meas: 268 }, stem: '55M with Child-Pugh C cirrhosis on furosemide, now febrile with ascites: pH 7.48, PaCO₂ 26, Na 128, K 3.1, Cl 87, Lac 4.9, Alb 1.6. Identify all drivers.', answer: 'Three processes: (1) Primary respiratory alkalosis (PaCO₂ 26; HCO₃⁻ 19 fits chronic compensation) from cirrhosis/sepsis-driven hyperventilation. (2) Metabolic alkalosis from hypoalbuminemia (+7.3 mEq/L) and diuretic-related hypochloremia (Cl_corr ≈ 95, +8.8). (3) A hidden high-SIG / lactic acidosis (SIG ≈ 13, Lac −3.7, dilutional hyponatremia −3.0): AG 22 becomes AG_corr 28, and Δ/Δ is 3.0.' },
+      t6: { label: '0.9% NaCl Resuscitation in Septic Shock + AKI', pop: 'adult', values: { pco2: 33, na: 141, k: 5.0, cl: 117, lac: 4.2, alb_gdl: 1.9, phos_mgdl: 5.6, ph: 7.22 }, stem: '70F after 4L 0.9% NaCl for septic shock: pH 7.22, PaCO₂ 33, Na 141, Cl 117, Lac 4.2, Alb 1.9, Phos 5.6. Why is SBE −13 despite a modest AG?', answer: 'Mixed acidosis with masking: (1) Iatrogenic hyperchloremic acidosis is the largest term (Cl_corr ≈ 116, −12 mEq/L; Δ/Δ 0.35). (2) Lactate (−3.0), phosphate (−1.3) and a small SIG (≈ 3) add further acidosis. (3) Hypoalbuminemic alkalosis (+6.4) hides it: AG 11 looks nearly normal but AG_corr is 16. PaCO₂ 33 is slightly above Winter’s 26–30, so compensation may be starting to fail.' },
+      t7: { label: 'COPD Exacerbation + Loop Diuretic + Cardiogenic Shock', pop: 'adult', values: { pco2: 64, na: 140, k: 3.2, cl: 91, lac: 6.2, alb_gdl: 4.0, ph: 7.27 }, stem: '72M with COPD on high-dose IV furosemide develops acute MI/shock: pH 7.27, PaCO₂ 64, Na 140, Cl 91, Lac 6.2, Alb 4.0. Reconcile HCO₃⁻ and Stewart.', answer: 'Three processes: (1) Acute-on-chronic respiratory acidosis (PaCO₂ 64; HCO₃⁻ 29 lies between the acute ≈ 27 and chronic ≈ 33 expectations). (2) Hypochloremic alkalosis from the loop diuretic (Cl_corr 91, +13 mEq/L). (3) Lactic acidosis from shock (−5.0 mEq/L). The lactate offsets the Cl⁻ effect, so SBE is only about +2.5; Stewart separates the two.' },
+      t8: { label: 'Severe Preeclampsia + MgSO₄ + Hyperventilation', pop: 'pregnancy', values: { pco2: 24, na: 136, k: 4.1, cl: 105, lac: 3.2, ca: 2.0, mg: 4.2, alb_gdl: 2.1, ph: 7.45 }, stem: '31F at 34 wks gestation on IV MgSO₄: pH 7.45, PaCO₂ 24, Na 136, Cl 105, Lac 3.2, iMg²⁺ 4.2 mEq/L, Alb 2.1. Use the pregnancy reference ranges.', answer: 'Pregnancy references (PaCO₂ ≈ 30, albumin ≈ 3.3, Cl ≈ 106): (1) Respiratory alkalosis beyond physiologic pregnancy: PaCO₂ 24, below Winter’s 31–35 for HCO₃⁻ ≈ 16.5 (SBE −6.7 against a pregnancy baseline of about −3.6). (2) Metabolic acidosis: lactate (−2.0) and a raised SIG (≈ 9); chloride sits at the pregnancy reference (Cl_corr ≈ 106, effect ≈ 0). Caution: part of the SIG reflects the Mg²⁺ load (+2.5 mEq/L divalent-cation effect) being counted as an unbalanced strong cation. (3) Hypoalbuminemic alkalosis (+3.4).' },
+      t9: { label: 'Post-Cardiac Arrest + 33°C Hypothermia + Hyperphosphatemia', pop: 'adult', values: { pco2: 48, na: 139, k: 5.6, cl: 97, lac: 9.5, alb_gdl: 3.2, phos_mgdl: 8.8, temp: 33.0, ph: 7.18 }, stem: '61M post-ROSC at 33.0°C: pH(37°C) 7.18, PaCO₂(37°C) 48, Na 139, Cl 97, Lac 9.5, Phos 8.8, Alb 3.2. Compare the 37°C and 33°C values.', answer: 'Three processes: (1) Respiratory acidosis (PaCO₂ 48 vs Winter’s 33–37). (2) Severe lactic (−8.3), hyperphosphatemic (−3.2) and high-SIG (≈ 7) metabolic acidosis (typical post-arrest pattern). (3) Mild hypochloremic (+6.3) and hypoalbuminemic (+2.8) alkalinizing effects. Temperature-corrected, pH_T is about 7.24 and PaCO₂_T about 40 mmHg; the 37°C values are what the HH and SBE equations here use.' },
+      t10: { label: 'Diabetic Nephropathy (Type 4 RTA) + Diarrhea + Vomiting', pop: 'adult', values: { pco2: 33, na: 135, k: 5.7, cl: 108, lac: 1.4, alb_gdl: 3.4, ph: 7.29, una: 38, uk: 18, ucl: 40, uph: 5.2 }, stem: '67M with CKD4 (suspected Type 4 RTA), viral gastroenteritis, and vomiting: pH 7.29, PaCO₂ 33, Na 135, K 5.7, Cl 108, Alb 3.4, U-Na 38, U-K 18, U-Cl 40, U-pH 5.2.', answer: 'Predominantly non-gap acidosis: (1) Hyperkalemic hyperchloremic acidosis (Cl_corr ≈ 112, −8.0 mEq/L) with a positive UAG (+16), U-pH 5.2 and K 5.7, which fits Type 4 RTA on CKD. (2) Diarrheal HCO₃⁻ loss can add to it, but a positive UAG argues for a renal component. (3) Vomiting would add hypochloremic alkalosis; the corrected Cl⁻ shows little or none. Mild hypoalbuminemic alkalosis (+2.2) and a small SIG (≈ 4, CKD). PaCO₂ 33 matches Winter’s 30–34.' }
+    };
+    function updateV3Blocks(d) {
+
+      const warnings = [];
+      if (d.clamped && d.clamped.length > 0) warnings.push(`<span class="text-rose-300 font-semibold">Out-of-range input clamped:</span> ${d.clamped.map(c => `${c.label}: ${c.entered} → ${c.used} (accepted ${c.lo}–${c.hi})`).join('; ')}.`);
+      if (state.sampleType === 'vbg') warnings.push('Venous sample: P/F & A-a disabled; fixed +0.03 pH / −4 mmHg PCO₂ offsets are screening estimates only, not definitive individual-patient compensation.');
+      if (state.glu >= 180 && (state.uglu || 0) === 0) warnings.push('Hyperglycemia (Glu ≥ 180) with U-Glu = 0: enter urinary glucose if glycosuric, or UOG will be falsely elevated.');
+      if (String(state.lastEvent).startsWith('CRRT')) warnings.push('CRRT output is an educational exponential approximation, not a clinically reliable predictor of CRRT electrolyte changes.');
+      if (['Loop Diuretic', 'Acetazolamide', '+100 NaHCO3'].includes(state.lastEvent) || String(state.lastEvent).startsWith('+2L') || String(state.lastEvent).startsWith('+') && String(state.lastEvent).includes('Custom')) warnings.push('Fluid/diuretic simulation uses predetermined electrolyte shifts for education, not patient-specific PK/PD.');
+      if (state.una < 25) warnings.push('Urine Na⁺ < 25 mmol/L: UAG may be falsely elevated.');
+      if (state.unh4 === null) warnings.push('Direct urine NH₄⁺ not entered; UAG/UOG are surrogates.');
+      if (Math.abs(d.sbeResidual) > 2.5) warnings.push(`SBE Residual ${d.sbeResidual.toFixed(1)} mEq/L: linear Fencl–Story terms diverge at extremes.`);
+      if (state.population !== 'adult') warnings.push(`SIG_adj offset (${SIG_OFFSET.toFixed(2)} mEq/L) is calibrated to the adult reference model; ±0.8–1.7 mEq/L baseline shifts occur in ${d.pop.label}.`);
+      const agBaseUsed = Number.isFinite(state.agNormal) ? state.agNormal : d.pop.agBase;
+      warnings.push(`AG baseline ${agBaseUsed.toFixed(1)} mEq/L (${Number.isFinite(state.agNormal) ? 'lab override' : d.pop.label + ' auto'}) | PEEP ${Number(state.peep) || 0} cmH₂O (${escHtml(state.support)}).`);
+      document.getElementById('out-model-warnings').innerHTML = warnings.map(w => `<p>&bull; ${w}</p>`).join('');
+      document.getElementById('v3-renal').textContent = state.unh4 !== null ? `Direct U-NH₄⁺: ${state.unh4.toFixed(0)} mmol/L.` : `UAG ${d.uag >= 0 ? '+' : ''}${d.uag.toFixed(1)} | UOG ${d.uog.toFixed(0)} mOsm/kg.`;
+      document.getElementById('v3-fehco3').textContent = ([v3Extra.uhco3, v3Extra.ucr, v3Extra.scr].every(Number.isFinite) && v3Extra.ucr > 0 && v3Extra.scr > 0) ? `FE_HCO3 ≈ ${(v3Extra.uhco3 * v3Extra.scr / (Math.max(0.1, d.hco3) * v3Extra.ucr) * 100).toFixed(1)}%.` : 'Enter U-HCO₃⁻, U-Cr, and S-Cr for FE_HCO3.';
+      const corrNa = state.na + (state.glu - 100) / 100 * Number(v3Extra.naFactor);
+      document.getElementById('v3-tonicity').innerHTML = `Corrected Na⁺: <strong>${corrNa.toFixed(1)} mmol/L</strong> &bull; Tonicity: <strong>${(2*state.na+state.glu/18).toFixed(1)} mOsm/kg</strong>.`;
+      document.getElementById('v3-electrolytes').innerHTML = Number.isFinite(v3Extra.tca) ? `Albumin-corrected Ca: <strong>${(v3Extra.tca + 0.8 * (4.0 - state.alb_gdl)).toFixed(1)} mg/dL</strong>.` : 'Enter Total Ca for albumin-corrected estimate.';
+    }
+    ['uhco3', 'ucr', 'scr', 'tca'].forEach(k => document.getElementById(`v3-${k}`).addEventListener('input', e => { const v = parseFloat(e.target.value); v3Extra[k] = Number.isFinite(v) ? v : null; renderAll(); }));
+    document.getElementById('v3-nafactor').addEventListener('change', e => { v3Extra.naFactor = parseFloat(e.target.value); renderAll(); });
+    document.querySelectorAll('.v3-case').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.preset-btn, .v3-case').forEach(b => b.classList.remove('nav-item-active')); btn.classList.add('nav-item-active'); const c = v3Cases[btn.dataset.case]; if (!c) return; v3Extra.activeCase = btn.dataset.case; state.population = c.pop || 'adult'; document.getElementById('sel-population').value = state.population; Object.assign(state, NORMAL, { weight: POPULATIONS[state.population].defWt, sampleType: 'abg' }, c.values); applySampleTypeUI(); state.basePco2ForVe = state.pco2; state.lastEvent = c.label; setMode('lab'); syncInputsFromState(); renderAll(); document.getElementById('v3-case-stem').textContent = c.stem; document.getElementById('v3-answer').value = ''; document.getElementById('v3-case-answer').classList.add('hidden'); showToast(`Loaded: ${c.label}`); }));
+    document.getElementById('v3-reveal').addEventListener('click', () => { const c = v3Cases[v3Extra.activeCase], out = document.getElementById('v3-case-answer'); out.textContent = c ? c.answer : 'Select a teaching vignette above first.'; out.classList.remove('hidden'); });
+    document.getElementById('v3-hide').addEventListener('click', () => document.getElementById('v3-case-answer').classList.add('hidden'));
+
+
+    // Mobile Sidebar Drawer
+    const sidebarEl = document.getElementById('sidebar'), backdropEl = document.getElementById('sidebar-backdrop');
+    function closeMobileMenu() { sidebarEl.classList.add('hidden'); backdropEl.classList.add('hidden'); }
+    document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+      sidebarEl.classList.remove('hidden'); sidebarEl.classList.add('flex'); backdropEl.classList.remove('hidden');
+    });
+    backdropEl.addEventListener('click', closeMobileMenu);
+    sidebarEl.querySelectorAll('.preset-btn, .v3-case, .viz-tab').forEach(b => b.addEventListener('click', () => { if (window.innerWidth < 1024) closeMobileMenu(); }));
+
+    // Nomogram Theme Toggle + Hover Readout + Click-to-Set (in Lab Mode)
+    document.getElementById('btn-nomo-theme').addEventListener('click', () => {
+      state.nomoTheme = state.nomoTheme === 'dark' ? 'light' : 'dark';
+      document.getElementById('btn-nomo-theme').textContent = state.nomoTheme === 'dark' ? 'Theme: Dark' : 'Theme: Light';
+      const wrap = document.getElementById('nomo-wrap');
+      wrap.classList.toggle('bg-[#0d1016]', state.nomoTheme === 'dark');
+      wrap.classList.toggle('border-[#232834]', state.nomoTheme === 'dark');
+      wrap.classList.toggle('bg-white', state.nomoTheme === 'light');
+      wrap.classList.toggle('border-slate-300', state.nomoTheme === 'light');
+      drawClassicNomogram(computeAll());
+    });
+
+    const nomoCanvas = document.getElementById('nomogram-canvas');
+    function getNomoCoords(e) {
+      const rect = nomoCanvas.getBoundingClientRect();
+      const scaleX = 760 / rect.width, scaleY = 470 / rect.height;
+      const cx = (e.clientX - rect.left) * scaleX, cy = (e.clientY - rect.top) * scaleY;
+      const pad = { l: 58, r: 42, t: 48, b: 48 }, pw = 760 - pad.l - pad.r, phH = 470 - pad.t - pad.b;
+      const pH = 7.0 + ((cx - pad.l) / pw) * 0.8;
+      const hco3 = (1 - (cy - pad.t) / phH) * 60.0;
+      return { pH, hco3, inBounds: cx >= pad.l && cx <= pad.l + pw && cy >= pad.t && cy <= pad.t + phH };
+    }
+    function updateNomoReadout(clientX, clientY) {
+      const { pH, hco3, inBounds } = getNomoCoords({ clientX, clientY });
+      if (!inBounds) return;
+      const hNmol = Math.pow(10, 9 - pH);
+      const pco2 = hco3 / (0.0307 * Math.pow(10, pH - 6.10));
+      document.getElementById('nomo-hover-readout').textContent = `pH ${pH.toFixed(2)} | [H⁺] ${hNmol.toFixed(0)} | HCO₃ ${hco3.toFixed(1)} | PCO₂ ${pco2.toFixed(0)}`;
+    }
+    nomoCanvas.addEventListener('mousemove', e => updateNomoReadout(e.clientX, e.clientY));
+    nomoCanvas.addEventListener('touchmove', e => { if (e.touches[0]) updateNomoReadout(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    nomoCanvas.addEventListener('mouseleave', () => {
+      const d = computeAll();
+      document.getElementById('nomo-hover-readout').textContent = `Point: pH ${d.ph.toFixed(2)} | [H⁺] ${d.h_nmol.toFixed(0)} | HCO₃ ${d.hco3.toFixed(1)} | PCO₂ ${d.effPco2.toFixed(0)}`;
+    });
+    document.getElementById('nomo-hover-readout').addEventListener('click', () => {
+      const d = computeAll();
+      document.getElementById('nomo-hover-readout').textContent = `Point: pH ${d.ph.toFixed(2)} | [H⁺] ${d.h_nmol.toFixed(0)} | HCO₃ ${d.hco3.toFixed(1)} | PCO₂ ${d.effPco2.toFixed(0)}`;
+      showToast('Move cursor or tap on the nomogram below to inspect/load coordinates');
+    });
+    nomoCanvas.addEventListener('click', e => {
+      const { pH, hco3, inBounds } = getNomoCoords(e);
+      if (!inBounds || hco3 <= 1) return;
+      const pco2 = Math.min(120, Math.max(10, Math.round(hco3 / (0.0307 * Math.pow(10, pH - 6.10)))));
+      state.ph = Number(pH.toFixed(2)); state.pco2 = pco2; state.basePco2ForVe = pco2;
+      if (state.mode !== 'lab') setMode('lab');
+      syncInputsFromState(); renderAll(); showToast(`Loaded pH ${state.ph.toFixed(2)}, PaCO₂ ${pco2}`);
+    });
+
+
+    let slidersVisible = true;
+    document.getElementById('btn-sliders-toggle').addEventListener('click', () => {
+      slidersVisible = !slidersVisible;
+      document.getElementById('btn-sliders-toggle').textContent = slidersVisible ? 'Sliders: On' : 'Sliders: Off';
+      document.querySelectorAll('input[type="range"]').forEach(r => r.classList.toggle('hidden', !slidersVisible));
+    });
+    document.getElementById('in-quick-paste').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-parse-labs').click(); }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeMobileMenu();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      try {
+        let raw = null;
+        if (location.hash.startsWith('#s=')) raw = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
+        else { const saved = localStorage.getItem('steward_workbench_v1'); if (saved) raw = JSON.parse(saved); }
+        if (raw) Object.assign(state, sanitizeImportedState(raw));
+        state.basePco2ForVe = state.pco2;
+        applySampleTypeUI();
+        setMode(state.mode || 'sim');
+      } catch (e) { Object.assign(state, NORMAL, { population: 'adult', mode: 'sim', sampleType: 'abg', snapshots: [] }); }
+      syncInputsFromState(); renderAll(); renderSnapshots();
+    });
+  </script>
+</body>
+</html>
