@@ -10,7 +10,7 @@ An interactive, bedside clinical acid-base calculator and teaching tool designed
 - **Fencl-Stewart Physicochemical Partitioning:** Quantifies individual metabolic drivers—free water ($\text{Na}^+$), chloride ($\text{Cl}^-$), weak acids/albumin ($\text{A}_{\text{tot}}$), lactate, and unmeasured anions (Strong Ion Gap / SIG).
 - **Dynamic Visualizations:** Real-time **Vertical Gamblegrams** (comparing strong cations, strong anions, and buffer bases) alongside an interactive **Davenport Nomogram**.
 - **Serial ABG Flowsheet:** Tracks sequential blood gases across timepoints to visualize acid-base trajectories and response to therapy during ICU admission.
-- **Clinical Case Library:** Includes 10 built-in ICU case scenarios covering classic and mixed acid-base disturbances for bedside teaching and self-assessment.
+- **Clinical Case Library:** Includes 19 built-in ICU case scenarios covering classic and mixed acid-base disturbances for bedside teaching and self-assessment.
 
 ## Architecture & Privacy
 - **Zero Backend / 100% Client-Side:** Built as a self-contained single-file web application (`index.html`) with no external servers, build steps, or databases.
