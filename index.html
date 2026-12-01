@@ -3,10 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Steward &amp; Henderson-Hasselbalch Acid-Base Workbench</title>
+  <title>Stewart &amp; Henderson-Hasselbalch Acid-Base Workbench</title>
+    <style id="offline-fallback-css">
+    .fixed{position:fixed}.inset-y-0{top:0;bottom:0}.left-0{left:0}
+    .flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid;gap:0.75rem}
+    .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .items-center{align-items:center}.justify-between{justify-content:space-between}.flex-wrap{flex-wrap:wrap}
+    .w-full{width:100%}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+    .space-y-2>*+*{margin-top:0.5rem}.space-y-3>*+*{margin-top:0.75rem}.space-y-5>*+*{margin-top:1.25rem}
+    .rounded-xl{border-radius:0.75rem}.rounded-lg{border-radius:0.5rem}.text-xs{font-size:0.75rem}.text-sm{font-size:0.875rem}.text-lg{font-size:1.125rem}.text-3xl{font-size:1.875rem}.font-bold{font-weight:700}
+    .hidden{display:none}
+    @media(min-width:1024px){.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:pl-60{padding-left:15rem}.lg\:flex{display:flex}}
+  </style>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -38,6 +48,7 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }
     @media print {
       .no-print { display: none !important; }
+      #nomo-wrap { background: #ffffff !important; border-color: #cbd5e1 !important; }
       body { background: #ffffff; color: #0f172a; }
       .panel-dark, .formula-card { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
     }
@@ -45,7 +56,7 @@
 </head>
 <body class="min-h-screen antialiased flex">
   <div id="toast" role="status" aria-live="polite" class="no-print fixed bottom-4 right-4 z-50 hidden bg-amber-500 text-slate-950 text-xs font-semibold px-3.5 py-2.5 rounded-lg shadow-xl flex items-center gap-2">
-    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+    <svg width="16" height="16" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
     <span id="toast-msg">Updated</span>
     <button id="toast-undo" type="button" class="hidden ml-1 px-2 py-0.5 rounded bg-slate-950 text-amber-300 text-[10px] font-bold hover:bg-slate-800">Undo</button>
   </div>
@@ -55,10 +66,10 @@
   <aside id="sidebar" class="no-print hidden lg:flex lg:w-60 lg:flex-col fixed inset-y-0 left-0 w-64 bg-[#0e1117] border-r border-[#1f2430] z-40">
     <div class="px-4 py-4 border-b border-[#1f2430] flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 font-bold">
-        <i data-lucide="flask-conical" class="w-4 h-4"></i>
+        <svg width="16" height="16" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
       </div>
       <div>
-        <div class="text-sm font-bold text-amber-400 tracking-tight">StewardZone</div>
+        <div class="text-sm font-bold text-amber-400 tracking-tight">StewartZone</div>
         <div class="text-[10px] text-slate-400">Acid-Base Workbench</div>
       </div>
     </div>
@@ -87,9 +98,18 @@
           <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t5">5. Cirrhosis + SBP + Lasix</button>
           <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t6">6. Saline + Sepsis + Low Alb</button>
           <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t7">7. COPD + Lasix + Lactate</button>
-          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t8">8. HELLP + MgSO₄ + Hypervent</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t8">8. Preeclampsia + MgSO₄ + Hypervent</button>
           <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t9">9. Post-Arrest + 33°C + Phos</button>
           <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t10">10. Type 4 RTA + Diarrhea + Vom</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t11">11. DKA + 0.9% NaCl + Salicylate</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t12">12. Ileostomy + Sepsis + ARDS</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t13">13. Post-ROSC + Citrate + NG</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t14">14. Oxoproline + Lasix + Fatigue</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t15">15. Prop. Glycol + NG + COPD</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t16">16. TLS + Sepsis Hyperventilation</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t17">17. Acetazolamide + Thiazide + OHS</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t18">18. Ped D-Lactate + Ileostomy</button>
+          <button type="button" class="v3-case nav-item w-full text-left py-1" data-case="t19">19. Hyperemesis + Keto + Milk-Alk</button>
           <button id="btn-random-case" type="button" class="nav-item w-full text-left py-1 text-indigo-300">Random Blind Case</button>
         </div>
       </div>
@@ -113,7 +133,7 @@
         <div class="flex items-center gap-2.5">
           <button id="btn-mobile-menu" type="button" aria-label="Open Navigation Menu" class="lg:hidden h-8 px-2.5 rounded-lg inp-dark text-slate-200 hover:text-white" title="Open Menu">☰</button>
           <div>
-            <h1 class="text-base sm:text-lg font-bold text-white leading-tight tracking-tight">Steward &amp; Henderson-Hasselbalch Simulator</h1>
+            <h1 class="text-base sm:text-lg font-bold text-white leading-tight tracking-tight">Stewart &amp; Henderson-Hasselbalch Simulator</h1>
             <p class="text-[11px] text-slate-400">Educational Physicochemical &amp; Traditional Acid-Base Workbench</p>
           </div>
         </div>
@@ -136,7 +156,7 @@
           <button id="btn-unit-toggle" type="button" class="h-8 px-2.5 text-xs font-medium inp-dark hover:border-slate-500"><span id="unit-label">US</span></button>
           <button id="btn-baseline-lock" type="button" class="h-8 px-2.5 text-xs font-medium inp-dark hover:border-slate-500"><span id="lbl-baseline">Lock Δ</span></button>
           <button id="btn-blind-mode" type="button" class="h-8 px-2.5 text-xs font-medium inp-dark hover:border-slate-500"><span id="lbl-blind-mode">Quiz: Off</span></button>
-          <button id="btn-reset" type="button" class="h-8 px-2.5 text-xs font-medium inp-dark hover:border-rose-500/50 text-rose-300">Reset</button>
+          <button id="btn-reset" type="button" class="h-8 px-2.5 text-xs font-medium inp-dark hover:border-rose-500/50 text-rose-300" title="Reset lab inputs (keeps snapshots and locked baseline)">Reset Labs</button>
         </div>
       </div>
     </header>
@@ -148,7 +168,7 @@
         <div id="card-ph" class="rounded-xl border p-3.5 transition-colors status-norm">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-semibold uppercase tracking-wider opacity-85">pH (37°C) <span id="badge-sample-type" class="font-normal">(ABG)</span></span>
-            <span id="badge-ph-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/30 border border-current/25">Normal</span>
+            <span id="badge-ph-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/30 border border-white/20">Normal</span>
           </div>
           <div class="mt-1.5 flex items-baseline gap-2.5">
             <span id="out-ph" class="text-3xl font-bold font-mono-num tracking-tight">7.40</span>
@@ -173,7 +193,7 @@
 
         <div class="panel-glow p-3.5 rounded-xl flex flex-col justify-between">
           <div class="flex items-center justify-between text-[11px] text-slate-400">
-            <span class="font-semibold uppercase tracking-wider text-sky-300/90">Steward Physicochemical</span>
+            <span class="font-semibold uppercase tracking-wider text-sky-300/90">Stewart Physicochemical</span>
             <div class="flex gap-1.5 text-[10px] font-mono-num font-bold"><span id="delta-sida" class="hidden"></span><span id="delta-sig" class="hidden"></span></div>
           </div>
           <div class="mt-1.5 grid grid-cols-3 gap-2">
@@ -208,7 +228,10 @@
               <div class="flex items-center justify-between gap-2 mb-1">
                 <div class="flex items-center gap-2">
                   <label for="in-ph" class="text-xs font-bold text-amber-300"><span id="lbl-measured-sample">Arterial</span> pH (37°C)</label>
-                  <button id="btn-toggle-autosolve" type="button" class="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 hover:bg-amber-500/30">Auto-Solve: ON</button>
+                  <div class="inline-flex rounded-md bg-[#0b0e14] border border-[#283040] p-0.5" role="group" aria-label="Calculation Mode">
+                    <button id="btn-mode-sim" type="button" class="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500 text-slate-950">Simulate (Stewart)</button>
+                    <button id="btn-mode-lab" type="button" class="px-2 py-0.5 text-[10px] font-bold rounded text-slate-400 hover:text-white">Analyze (Lab)</button>
+                  </div>
                 </div>
                 <input id="in-ph" type="number" step="0.01" min="6.50" max="7.85" value="7.40" class="w-20 px-2 py-0.5 text-sm font-bold font-mono-num text-right inp-dark" />
               </div>
@@ -330,6 +353,8 @@
               <div><div class="flex justify-between mb-0.5"><label for="in-weight">Wt (kg)</label><input id="in-weight" type="number" step="1" min="2" max="200" value="70" class="w-14 px-1 py-0.5 font-mono-num text-right inp-dark" /></div><input id="rng-weight" type="range" min="2" max="180" step="1" value="70" class="w-full" /></div>
               <div><label class="block text-[10px] text-slate-400" for="in-baropress">Barom. P (mmHg)</label><input id="in-baropress" type="number" min="400" max="800" step="1" value="760" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
               <div><label class="block text-[10px] text-slate-400" for="in-rq">RQ (R)</label><input id="in-rq" type="number" min="0.6" max="1.2" step="0.05" value="0.8" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+              <div><label class="block text-[10px] text-slate-400" for="in-spo2">Pulse SpO₂ % (Opt)</label><input id="in-spo2" type="number" min="40" max="100" step="1" placeholder="Optional" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+              <div><label class="block text-[10px] text-slate-400" for="in-sao2">ABG SaO₂ % (Opt)</label><input id="in-sao2" type="number" min="30" max="100" step="1" placeholder="Optional" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
               <div><label class="block text-[10px] text-slate-400" for="in-peep">PEEP (cmH₂O)</label><input id="in-peep" type="number" min="0" max="40" step="1" value="0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
               <div><label class="block text-[10px] text-slate-400" for="in-support">Support</label><select id="in-support" class="w-full px-1.5 py-1 inp-dark"><option value="none">Room air/O₂</option><option value="cpap">CPAP</option><option value="vent">Invasive</option></select></div>
             </div>
@@ -347,23 +372,23 @@
                 <div><label class="block text-[10px] text-slate-400" for="in-unh4">Direct U-NH₄⁺</label><input id="in-unh4" type="number" min="0" max="500" step="1" placeholder="Optional" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
               </div>
               <div class="grid grid-cols-4 gap-1.5">
-                <div><label class="block text-[10px] text-slate-400">Glu</label><input id="in-glu" type="number" step="5" min="20" max="1500" value="95" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
-                <div><label class="block text-[10px] text-slate-400">BUN</label><input id="in-bun" type="number" step="1" min="2" max="200" value="14" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
-                <div><label class="block text-[10px] text-slate-400">EtOH</label><input id="in-etoh" type="number" step="5" min="0" max="600" value="0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
-                <div><label class="block text-[10px] text-slate-400">MeasOsm</label><input id="in-osm" type="number" step="1" min="200" max="500" value="290" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label for="in-glu" class="block text-[10px] text-slate-400">Glu</label><input id="in-glu" type="number" step="5" min="20" max="1500" value="95" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label for="in-bun" class="block text-[10px] text-slate-400">BUN</label><input id="in-bun" type="number" step="1" min="2" max="200" value="14" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label for="in-etoh" class="block text-[10px] text-slate-400">EtOH</label><input id="in-etoh" type="number" step="5" min="0" max="600" value="0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label for="in-osm" class="block text-[10px] text-slate-400">MeasOsm</label><input id="in-osm" type="number" step="1" min="200" max="500" value="290" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
               </div>
               <div class="flex justify-between bg-[#0b0d11] px-2.5 py-1.5 rounded border border-[#232834]">
                 <span>Calc Osm: <strong id="out-osm-calc" class="font-mono-num text-white">290.3</strong></span>
                 <span>Gap: <strong id="out-osm-gap" class="font-mono-num">-0.3</strong></span>
               </div>
               <div class="grid grid-cols-3 gap-1.5">
-                <div><label class="block text-[10px] text-slate-400">U Na⁺</label><input id="in-una" type="number" step="1" min="0" max="250" value="40" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
-                <div><label class="block text-[10px] text-slate-400">U K⁺</label><input id="in-uk" type="number" step="1" min="0" max="200" value="25" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
-                <div><label class="block text-[10px] text-slate-400">U Cl⁻</label><input id="in-ucl" type="number" step="1" min="0" max="250" value="60" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
-                <div><label class="block text-[10px] text-slate-400">U pH</label><input id="in-uph" type="number" step="0.1" min="4.5" max="8.5" value="6.0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
-                <div><label class="block text-[10px] text-slate-400">U Osm</label><input id="in-uosm" type="number" step="10" min="50" max="1200" value="450" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
-                <div><label class="block text-[10px] text-slate-400">U Urea</label><input id="in-uurea" type="number" step="20" min="50" max="2500" value="800" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
-                <div><label class="block text-[10px] text-slate-400">U Glu (mg/dL)</label><input id="in-uglu" type="number" step="50" min="0" max="10000" value="0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label for="in-una" class="block text-[10px] text-slate-400">U Na⁺</label><input id="in-una" type="number" step="1" min="0" max="250" value="40" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label for="in-uk" class="block text-[10px] text-slate-400">U K⁺</label><input id="in-uk" type="number" step="1" min="0" max="200" value="25" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label for="in-ucl" class="block text-[10px] text-slate-400">U Cl⁻</label><input id="in-ucl" type="number" step="1" min="0" max="250" value="60" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label for="in-uph" class="block text-[10px] text-slate-400">U pH</label><input id="in-uph" type="number" step="0.1" min="4.5" max="8.5" value="6.0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label for="in-uosm" class="block text-[10px] text-slate-400">U Osm</label><input id="in-uosm" type="number" step="10" min="50" max="1200" value="450" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label for="in-uurea" class="block text-[10px] text-slate-400">U UUN (mg/dL)</label><input id="in-uurea" type="number" step="20" min="50" max="2500" value="800" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
+                <div><label for="in-uglu" class="block text-[10px] text-slate-400">U Glu (mg/dL)</label><input id="in-uglu" type="number" step="50" min="0" max="10000" value="0" class="w-full px-1.5 py-1 font-mono-num inp-dark" /></div>
               </div>
               <div class="flex flex-wrap justify-between gap-2 bg-[#0b0d11] px-2.5 py-1.5 rounded border border-[#232834]">
                 <span>UAG: <strong id="out-uag" class="font-mono-num text-white">+5.0</strong></span>
@@ -377,9 +402,9 @@
         <!-- RIGHT CHARTS & INTERPRETATION (7 cols) -->
         <div class="lg:col-span-7 space-y-3">
           <div class="relative">
-            <div id="diag-integrated-card" aria-live="polite" class="panel-glow rounded-xl p-3 border-amber-500/30">
+            <div id="diag-integrated-card" class="panel-glow rounded-xl p-3 border-amber-500/30">
               <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Integrated 6-Step HH + Steward Synthesis</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Integrated 6-Step HH + Stewart Synthesis</span>
                 <span id="diag-confidence" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Balanced</span>
               </div>
               <p id="diag-integrated-text" class="text-xs text-slate-200 leading-relaxed"></p>
@@ -389,19 +414,40 @@
             </div>
           </div>
 
+          <!-- Sample & Pre-Analytical Validity Audit -->
+          <details id="validity-audit-card" class="panel-dark overflow-hidden border-emerald-500/30">
+            <summary class="px-3.5 py-2.5 bg-[#0f1218] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-bold uppercase tracking-wider text-slate-200 text-[11px]">Sample &amp; Pre-Analytical Validity</span>
+                <span id="validity-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Passed</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="validity-summary-inline" class="text-[11px] text-slate-400 hidden sm:inline">Independent cross-system checks clear</span>
+                <span class="text-[11px] text-slate-400 font-normal">Details &darr;</span>
+              </div>
+            </summary>
+            <div class="p-3.5 border-t border-[#232834] space-y-2.5 text-xs">
+              <p class="text-[11px] text-slate-400 leading-relaxed">
+                <strong class="text-slate-200">Independent cross-system checks:</strong> Blood gas analyzers compute HCO<sub>3</sub><sup>&minus;</sup> directly from pH and PaCO<sub>2</sub> via Henderson&ndash;Hasselbalch, so these 5 checks cross-verify independent chemistry, oxygenation, and electroneutrality signals instead:
+              </p>
+              <div id="validity-checks-list" class="space-y-1.5"></div>
+              <div id="validity-transcription-box" class="bg-[#0b0d11] border border-[#232834] rounded-lg px-2.5 py-1.5 text-[11px] text-slate-400"></div>
+            </div>
+          </details>
+
           <!-- Visualization Card -->
           <div id="viz-card" class="panel-dark overflow-hidden">
             <div class="no-print flex flex-wrap items-center gap-1 px-4 py-2.5 bg-[#0f1218] border-b border-[#232834]" role="tablist">
-              <button type="button" data-viz="nomogram" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-active">Davenport Nomogram</button>
-              <button type="button" data-viz="components" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Component Breakdown</button>
-              <button type="button" data-viz="gamblegram" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Gamblegram</button>
-              <button type="button" data-viz="sensitivity" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Sensitivity Curves</button>
-              <button type="button" data-viz="serial" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Serial Tracker</button>
-              <button type="button" data-viz="equations" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Live Math &amp; Tests</button>
+              <button type="button" role="tab" aria-controls="viz-nomogram" aria-selected="true" data-viz="nomogram" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-active">Davenport Nomogram</button>
+              <button type="button" role="tab" aria-controls="viz-components" aria-selected="false" data-viz="components" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Component Breakdown</button>
+              <button type="button" role="tab" aria-controls="viz-gamblegram" aria-selected="false" data-viz="gamblegram" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Gamblegram</button>
+              <button type="button" role="tab" aria-controls="viz-sensitivity" aria-selected="false" data-viz="sensitivity" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Sensitivity Curves</button>
+              <button type="button" role="tab" aria-controls="viz-serial" aria-selected="false" data-viz="serial" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Serial Tracker</button>
+              <button type="button" role="tab" aria-controls="viz-equations" aria-selected="false" data-viz="equations" class="viz-tab px-2.5 py-1 text-xs font-semibold rounded-md tab-inactive">Live Math &amp; Tests</button>
             </div>
 
             <!-- Classic Acid-Base Nomogram (Matching 12963.jpg) -->
-            <div id="viz-nomogram" class="p-4 space-y-2.5">
+            <div id="viz-nomogram" role="tabpanel" class="p-4 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200">Davenport Acid-Base Nomogram (pH / [H<sup>+</sup>] vs. [HCO<sub>3</sub><sup>&minus;</sup>] &amp; P<sub>CO2</sub> Isobars)</h3>
@@ -418,7 +464,7 @@
             </div>
 
             <!-- Component Breakdown -->
-            <div id="viz-components" class="hidden p-4 space-y-4">
+            <div id="viz-components" role="tabpanel" class="hidden p-4 space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
                 <div class="formula-card py-2 px-3"><div class="text-[10px] text-slate-400">Inorganic SID<sub>i</sub></div><div id="sf-sidi" class="font-mono-num font-bold text-slate-100 text-sm">36.0</div></div>
                 <div class="formula-card py-2 px-3"><div class="text-[10px] text-slate-400">Partial SID<sub>a</sub></div><div id="sf-sida" class="font-mono-num font-bold text-sky-400 text-sm">38.2</div></div>
@@ -444,7 +490,7 @@
             </div>
 
             <!-- Gamblegram -->
-            <div id="viz-gamblegram" class="hidden p-4 space-y-4">
+            <div id="viz-gamblegram" role="tabpanel" class="hidden p-4 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Plasma Electroneutrality Gamblegram</h3>
                 <div class="flex items-center gap-2 text-xs font-mono-num">
@@ -462,20 +508,21 @@
             </div>
 
             <!-- Sensitivity Curves -->
-            <div id="viz-sensitivity" class="hidden p-4 space-y-3">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Steward Sensitivity Curve: pH vs. SID<sub>a</sub> Across P<sub>a</sub>CO<sub>2</sub> Isobars</h3>
+            <div id="viz-sensitivity" role="tabpanel" class="hidden p-4 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Stewart Sensitivity Curve: pH vs. SID<sub>a</sub> Across P<sub>a</sub>CO<sub>2</sub> Isobars</h3>
               <div class="relative h-80"><canvas id="chart-sensitivity"></canvas></div>
             </div>
 
             <!-- Serial Tracker -->
-            <div id="viz-serial" class="hidden p-4 space-y-4">
+            <div id="viz-serial" role="tabpanel" class="hidden p-4 space-y-4">
               <div class="flex items-center justify-between gap-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Serial ABG &amp; Steward Trend Tracker</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Serial ABG &amp; Stewart Trend Tracker</h3>
                 <div class="flex items-center gap-2">
                   <button id="btn-save-snapshot" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 hover:bg-sky-500/30">Save Snapshot (<span id="snapshot-count">0</span>)</button>
                   <button id="btn-clear-snapshots" type="button" class="px-2.5 py-1 text-xs rounded inp-dark">Clear All</button>
                 </div>
               </div>
+              <div id="serial-deltas" class="hidden text-[11px] font-mono-num bg-[#0b0d11] border border-[#232834] rounded-lg px-3 py-2 flex flex-wrap gap-x-4 gap-y-1"></div>
               <div class="relative h-56"><canvas id="chart-serial"></canvas></div>
               <div class="overflow-x-auto border border-[#232834] rounded-lg">
                 <table class="w-full text-xs text-left">
@@ -490,7 +537,7 @@
             </div>
 
             <!-- Live Math & Tests -->
-            <div id="viz-equations" class="hidden p-4 space-y-4 text-xs">
+            <div id="viz-equations" role="tabpanel" class="hidden p-4 space-y-4 text-xs">
               <div class="flex items-center justify-between">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Live Substituted Equations (37°C Standard &amp; Temp-Corrected)</h3>
                 <button id="btn-run-selftest" type="button" class="px-2.5 py-1 text-xs font-bold rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950">Run Validation Suite</button>
@@ -501,15 +548,15 @@
           </div>
 
 
-          <div id="blind-hint" class="hidden text-[11px] text-amber-300 px-1">Quiz mode: HH, Steward and Pearls cards are hidden. <button type="button" id="btn-reveal-blind-2" class="underline font-semibold">Reveal</button></div>
+          <div id="blind-hint" class="hidden text-[11px] text-amber-300 px-1">Quiz mode: HH, Stewart and Pearls cards are hidden. <button type="button" id="btn-reveal-blind-2" class="underline font-semibold">Reveal</button></div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div id="diag-hh-card" aria-live="polite" class="panel-dark p-3.5 transition-all">
+            <div id="diag-hh-card" class="panel-dark p-3.5 transition-all">
               <div class="flex items-center justify-between mb-1"><span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">6-Step Mixed HH</span><span class="text-[10px] px-2 py-0.5 rounded bg-[#1e232e] text-slate-300">Boston / SBE</span></div>
               <div id="diag-hh-title" class="text-sm font-bold text-white">Normal</div>
               <p id="diag-hh-detail" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
             </div>
-            <div id="diag-stewart-card" aria-live="polite" class="panel-dark p-3.5 border-sky-500/30 transition-all">
-              <div class="flex items-center justify-between mb-1"><span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Steward Physicochemical</span><span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">Mechanistic</span></div>
+            <div id="diag-stewart-card" class="panel-dark p-3.5 border-sky-500/30 transition-all">
+              <div class="flex items-center justify-between mb-1"><span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Stewart Physicochemical</span><span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">Mechanistic</span></div>
               <div id="diag-stewart-title" class="text-sm font-bold text-white">Balanced</div>
               <p id="diag-stewart-detail" class="text-xs text-slate-300 mt-1 leading-relaxed"></p>
             </div>
@@ -560,7 +607,7 @@
           </summary>
           <div class="p-4 space-y-3 text-xs">
             <div class="formula-card space-y-2">
-              <div class="text-[11px] text-slate-400">Select any of the 10 Triple-Disorder Cases from the left sidebar to load its labs and test your reasoning below.</div>
+              <div class="text-[11px] text-slate-400">Select any of the 19 Triple-Disorder Cases from the left sidebar to load its labs and test your reasoning below.</div>
               <p id="v3-case-stem" class="text-slate-200">Choose a vignette above to load its labs and test your interpretation.</p>
               <textarea id="v3-answer" rows="2" class="w-full px-2 py-1.5 inp-dark" placeholder="Primary process, compensation, mixed disorders, likely mechanism..."></textarea>
               <div class="flex gap-2">
@@ -577,7 +624,7 @@
             <span>References &amp; Physiological Basis</span><span class="text-slate-400 font-normal">Expand &darr;</span>
           </summary>
           <ul class="p-4 space-y-1.5 text-xs text-slate-300 list-disc list-inside">
-            <li><strong>Steward Physicochemical Model:</strong> Stewart PA. <em>Modern quantitative acid-base chemistry.</em> Can J Physiol Pharmacol. 1983;61(12):1444–1461.</li>
+            <li><strong>Stewart Physicochemical Model:</strong> Stewart PA. <em>Modern quantitative acid-base chemistry.</em> Can J Physiol Pharmacol. 1983;61(12):1444–1461.</li>
             <li><strong>Weak-Acid Charge (Albumin &amp; Phosphate):</strong> Figge J, Rossing TH, Fencl V. <em>The role of serum proteins in acid-base equilibria.</em> J Lab Clin Med. 1991 &amp; 1992; Figge J et al. Crit Care Med. 1998 (AG albumin correction).</li>
             <li><strong>Fencl–Story–Figge Bedside Partitioning:</strong> Story DA, Morimatsu H, Bellomo R. <em>Strong ions, weak acids and base excess: a simplified Fencl–Stewart approach.</em> Br J Anaesth. 2004;92(1):54–60.</li>
             <li><strong>Winter's Formula &amp; Compensation:</strong> Albert MS, Dell RB, Winters RW. <em>Quantitative displacement of acid-base equilibrium in metabolic acidosis.</em> Ann Intern Med. 1967;66(2):312–322.</li>
@@ -602,7 +649,7 @@
     const NORMAL = {
       pco2: 40.0, pao2: 95.0, fio2: 21.0, temp: 37.0, hb: 14.0, age: 45, weight: 70.0,
       na: 140.0, k: 4.0, ca: 2.2, mg: 1.5, cl: 104.0, lac: 1.2, uma: 0.0,
-      alb_gdl: 4.2, phos_mgdl: 3.4, ph: 7.40, meas_hco3: null, agNormal: null, baropress: 760, rq: 0.8, peep: 0, support: 'none', unh4: null,
+      alb_gdl: 4.2, phos_mgdl: 3.4, ph: 7.40, meas_hco3: null, spo2: null, sao2: null, agNormal: null, baropress: 760, rq: 0.8, peep: 0, support: 'none', unh4: null,
       glu: 95, bun: 14, etoh: 0, osm_meas: 290,
       una: 40, uk: 25, ucl: 60, uph: 6.0, uosm: 450, uurea: 800, uglu: 0
     };
@@ -648,11 +695,22 @@
     function calcPatientTempValues(ph37, pco2_37, tempC) { const dT = tempC - 37.0; return { phT: ph37 - 0.015 * dT, pco2T: pco2_37 * Math.pow(10, 0.019 * dT) }; }
     function calcAlbCharge(ph, alb_gL) { return Math.max(0, alb_gL * (0.123 * ph - 0.631)); }
     function calcPhosCharge(ph, phos_mmolL) { return Math.max(0, phos_mmolL * (0.309 * ph - 0.469)); }
-    // Baseline unmeasured-ion offset: raw (SIDa − SIDe) of a normal adult (Na 140, K 4, iCa 2.2, iMg 1.5, Cl 104, Lac 1.2, pH 7.40, PCO2 40, Alb 4.2, Phos 3.4).
+    // Baseline unmeasured-ion offset: raw (SIDa − SIDe) computed per population reference values (Na 140, K 4, iCa 2.2, iMg 1.5, Cl 104, Lac 1.2, pH 7.40, PCO2 40, Alb 4.2, Phos 3.4).
     // Subtracted so that a normal patient has SIG ≈ 0 (counting only ionised Ca/Mg leaves ~4 mEq/L of baseline imbalance).
-    const SIG_OFFSET = (() => { const sida = (140 + 4 + 2.2 + 1.5) - (CL_REF + 1.2); return sida - (calcHCO3_37(7.40, 40) + calcAlbCharge(7.40, 42) + calcPhosCharge(7.40, 3.4 / 3.097)); })();
+    function getPopSigOffset(popKey) {
+      const pop = POPULATIONS[popKey] || POPULATIONS.adult;
+      const refPh = calcPH37fromHCO3(pop.hco3Ref, pop.pco2Ref);
+      const sida = (pop.naRef + 4.0 + 2.2 + 1.5) - (pop.clRef + 1.2);
+      return sida - (pop.hco3Ref + calcAlbCharge(refPh, pop.albRef * 10.0) + calcPhosCharge(refPh, pop.phosRef / 3.097));
+    }
+    const SIG_OFFSET = getPopSigOffset('adult');
+    function calcEcfVol(st) {
+      if (st.population === 'neonate') return Math.max(0.5, 0.40 * st.weight);
+      if (st.population === 'pediatric') return Math.max(0.7, 0.25 * st.weight);
+      return Math.max(0.7, 0.20 * st.weight);
+    }
 
-    function solveStewardPH37(sida, uma, pco2_37, alb_gL, phos_mmolL) {
+    function solveStewartPH37(sida, uma, pco2_37, alb_gL, phos_mmolL) {
       const sidNet = sida - uma, kw37 = 4.4e-14;
       function netCharge(ph) {
         const h_mol = Math.pow(10, -ph);
@@ -691,6 +749,8 @@
       st.rq = clamp('RQ', st.rq ?? 0.8, 0.5, 1.3, 0.8);
       st.peep = clamp('PEEP', st.peep ?? 0, 0, 45, 0);
       if (st.meas_hco3 !== null && st.meas_hco3 !== undefined) st.meas_hco3 = clamp('Lab HCO₃⁻', st.meas_hco3, 1, 70, 24);
+      if (st.spo2 !== null && st.spo2 !== undefined) st.spo2 = clamp('Pulse SpO₂', st.spo2, 40, 100, 98);
+      if (st.sao2 !== null && st.sao2 !== undefined) st.sao2 = clamp('ABG SaO₂', st.sao2, 30, 100, 97);
       if (st.agNormal !== null && st.agNormal !== undefined) st.agNormal = clamp('Normal AG', st.agNormal, 1, 30, 12);
       if (st.unh4 !== null && st.unh4 !== undefined) st.unh4 = clamp('U-NH₄⁺', st.unh4, 0, 600, 40);
       st._clamped = clamped;
@@ -704,12 +764,12 @@
       const pco2_37 = (customState.mode === 'lab' && isVBG) ? Math.max(10, customState.pco2 - 4.0) : customState.pco2;
       const sida = (customState.na + customState.k + customState.ca + customState.mg) - (customState.cl + customState.lac);
       const sidi = (customState.na + customState.k) - customState.cl;
-      const sigOffset = SIG_OFFSET;
-      const ph = customState.mode === 'sim' ? solveStewardPH37(sida - sigOffset, customState.uma, pco2_37, alb_gL, phos_mmolL) : (isVBG ? customState.ph + 0.03 : customState.ph);
+      const sigOffset = getPopSigOffset(customState.population);
+      const ph = customState.mode === 'sim' ? solveStewartPH37(sida - sigOffset, customState.uma, pco2_37, alb_gL, phos_mmolL) : (isVBG ? customState.ph + 0.03 : customState.ph);
       const { phT, pco2T } = calcPatientTempValues(ph, pco2_37, customState.temp);
       const h_nmol = Math.pow(10, 9 - ph), hco3 = (customState.mode === 'lab' && isVBG) ? calcHCO3_37(customState.ph, customState.pco2) : calcHCO3_37(ph, pco2_37);
       const artHco3 = calcHCO3_37(ph, pco2_37), bePh = (customState.mode === 'lab' && isVBG) ? customState.ph : ph;
-      const albCharge = calcAlbCharge(ph, alb_gL), phosCharge = calcPhosCharge(ph, phos_mmolL), atot = albCharge + phosCharge;
+      const albCharge = calcAlbCharge(bePh, alb_gL), phosCharge = calcPhosCharge(bePh, phos_mmolL), atot = albCharge + phosCharge;
       const side = hco3 + atot, sig = sida - sigOffset - side;
       const sbe = 0.9287 * (hco3 - 24.4 + 14.83 * (bePh - 7.40));
       const beWholeBlood = (1 - 0.014 * customState.hb) * (hco3 - 24.4 + (7.7 + 1.43 * customState.hb) * (bePh - 7.40));
@@ -738,7 +798,7 @@
       const kEff = customState.k - 4.0, divEff = (customState.ca - 2.2) + (customState.mg - 1.5), effCations = kEff + divEff, effLac = -(customState.lac - 1.2);
       const effAlb = (pop.albRef * 10.0 - alb_gL) * 0.2792, effPhos = (pop.phosRef / 3.097 - phos_mmolL) * 1.8176, effSIG = -sig;
       const netMetabolic = effWater + effCl + effCations + effLac + effAlb + effPhos + effSIG, sbeResidual = (sbe - sbeRef) - netMetabolic;
-      const ecfVol = Math.max(0.7, 0.20 * customState.weight);
+      const ecfVol = calcEcfVol(customState);
       return { ph, phT, pco2T, effPco2: pco2_37, clamped: customState._clamped || [], h_nmol, hco3, artHco3, tradHco3, sbe, sbeRef, beWholeBlood, ag, agCorr, agBase, sigOffset, deltaDelta, deltaDeltaText, calcOsm, osmGap, uag, uog, pfRatio, aaGrad, expAa, ecfVol, pop, isVBG, sida, sidi, side, sig, alb_gL, phos_mmolL, albCharge, phosCharge, atot, clCorr, effWater, effCl, kEff, divEff, effCations, effLac, effAlb, effPhos, effSIG, netMetabolic, sbeResidual };
     }
 
@@ -768,7 +828,7 @@
       if (hasMetAcid && !hasMetAlk && hco3 <= pop.hco3Range[1]) {
         const wLow = 1.5 * hco3 + 6, wHigh = 1.5 * hco3 + 10;
         compStatus = evalBand(pco2, wLow, wHigh, 'mmHg');
-        findings.push(`Consistent with metabolic acidosis (SBE ${sbe.toFixed(1)}, AG_corr ${agCorr.toFixed(1)}). Winter's PaCO₂: ${wLow.toFixed(0)}–${wHigh.toFixed(0)} mmHg [${compStatus}].`);
+        findings.push(`Consistent with metabolic acidosis (SBE ${sbe.toFixed(1)}, AG_corr ${agCorr.toFixed(1)}). Winter's PaCO₂: ${wLow.toFixed(0)}–${wHigh.toFixed(0)} mmHg [${isVBG ? 'VBG estimate — confirm with ABG' : compStatus}].`);
         if (pco2 > wHigh) findings.push(isVBG ? 'Apparent PCO₂ above Winter’s range (unconfirmed on VBG).' : 'Concurrent respiratory acidosis.'); else if (pco2 < wLow) findings.push(isVBG ? 'Apparent PCO₂ below Winter’s range (unconfirmed on VBG).' : 'Concurrent respiratory alkalosis.');
       } else if (hasMetAcid) {
         findings.push(`Mixed high-AG/SIG metabolic acidosis with opposing metabolic alkalosis (AG_corr ${agCorr.toFixed(1)}, SBE ${sbe >= 0 ? '+' : ''}${sbe.toFixed(1)}): Winter's formula withheld because net HCO₃⁻ is elevated.`);
@@ -776,7 +836,7 @@
       if (hasMetAlk) {
         const expPco2 = pop.pco2Ref + 0.7 * (hco3 - pop.hco3Ref);
         compStatus = evalBand(pco2, expPco2 - 5, expPco2 + 5, 'mmHg');
-        findings.push(`Consistent with metabolic alkalosis (SBE +${sbe.toFixed(1)}). Expected PaCO₂ ≈ ${expPco2.toFixed(0)} ± 5 mmHg [${compStatus}].`);
+        findings.push(`Consistent with metabolic alkalosis (SBE +${sbe.toFixed(1)}). Expected PaCO₂ ≈ ${expPco2.toFixed(0)} ± 5 mmHg [${isVBG ? 'VBG estimate — confirm with ABG' : compStatus}].`);
         if (pco2 > expPco2 + 5) findings.push(isVBG ? 'Apparent PCO₂ above expected range (unconfirmed on VBG).' : 'Concurrent respiratory acidosis.'); else if (pco2 < expPco2 - 5) findings.push(isVBG ? 'Apparent PCO₂ below expected range (unconfirmed on VBG).' : 'Concurrent respiratory alkalosis.');
       } else if (possibleOpposingAlk) {
         findings.push(`Possible opposing alkalinizing process / mixed metabolic alkalosis (SBE ${sbe >= 0 ? '+' : ''}${sbe.toFixed(1)} despite elevated AG/SIG).`);
@@ -824,6 +884,19 @@
         if (d.effPco2 > expPco2 + 5) drivers.push(`Concurrent respiratory acidosis (↑PaCO₂ ${d.effPco2.toFixed(0)})`);
         else if (d.effPco2 < expPco2 - 5) drivers.push(`Concurrent respiratory alkalosis (↓PaCO₂ ${d.effPco2.toFixed(0)})`);
         else if (d.effPco2 > pop.pco2Range[1]) drivers.push(`Appropriate respiratory compensation (PaCO₂ ${d.effPco2.toFixed(0)})`);
+      } else if (hasMetAcid && hasMetAlk) {
+        if (hco3 < pop.hco3Range[0]) {
+          const wLow = 1.5 * hco3 + 6, wHigh = 1.5 * hco3 + 10;
+          if (d.effPco2 > wHigh) drivers.push(`Concurrent respiratory acidosis (PaCO₂ ${d.effPco2.toFixed(0)} > Winter’s ${wHigh.toFixed(0)})`);
+          else if (d.effPco2 < wLow) drivers.push(`Concurrent respiratory alkalosis (PaCO₂ ${d.effPco2.toFixed(0)} < Winter’s ${wLow.toFixed(0)})`);
+        } else if (hco3 > pop.hco3Range[1]) {
+          const expPco2 = pop.pco2Ref + 0.7 * (hco3 - pop.hco3Ref);
+          if (d.effPco2 > expPco2 + 5) drivers.push(`Concurrent respiratory acidosis (↑PaCO₂ ${d.effPco2.toFixed(0)})`);
+          else if (d.effPco2 < expPco2 - 5) drivers.push(`Concurrent respiratory alkalosis (↓PaCO₂ ${d.effPco2.toFixed(0)})`);
+        } else {
+          if (d.effPco2 > pop.pco2Range[1]) drivers.push(`Respiratory acidosis (↑PaCO₂ ${d.effPco2.toFixed(0)})`);
+          else if (d.effPco2 < pop.pco2Range[0]) drivers.push(`Respiratory alkalosis (↓PaCO₂ ${d.effPco2.toFixed(0)})`);
+        }
       } else {
         if (d.effPco2 > pop.pco2Range[1]) drivers.push(`Respiratory acidosis (↑PaCO₂ ${d.effPco2.toFixed(0)})`);
         else if (d.effPco2 < pop.pco2Range[0]) drivers.push(`Respiratory alkalosis (↓PaCO₂ ${d.effPco2.toFixed(0)})`);
@@ -844,7 +917,7 @@
       if (d.effPhos < -1.0) drivers.push(`Hyperphosphatemic acidosis (${d.effPhos.toFixed(1)})`);
       if (drivers.length === 0) return { title: `Balanced (${pop.label})`, detail: 'PaCO₂, SIDₐ, Aₜₒₜ, and SIG are within population reference ranges.' };
       const hasAcid = drivers.some(x => x.includes('acidosis')), hasAlk = drivers.some(x => x.includes('alkalosis'));
-      return { title: (hasAcid && hasAlk) ? `Mixed Disorder (${drivers.length} drivers)` : `${drivers.length} Active Steward Driver${drivers.length > 1 ? 's' : ''}`, detail: drivers.join(' • ') + '.' };
+      return { title: (hasAcid && hasAlk) ? `Mixed Disorder (${drivers.length} drivers)` : `${drivers.length} Active Stewart Driver${drivers.length > 1 ? 's' : ''}`, detail: drivers.join(' • ') + '.' };
     }
 
     // Classic Acid-Base Nomogram (Matching 12963.jpg exactly: pH 7.0-7.8, [H+] 100-20, HCO3 0-60, 6 shaded bands, PCO2 isobars 10-120)
@@ -853,7 +926,7 @@
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const W = 760, H = 470, dpr = Math.min(3, window.devicePixelRatio || 1);
-      if (canvas.width !== W * dpr) { canvas.width = W * dpr; canvas.height = H * dpr; }
+      const tW = Math.round(W * dpr), tH = Math.round(H * dpr); if (canvas.width !== tW || canvas.height !== tH) { canvas.width = tW; canvas.height = tH; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const pad = { l: 58, r: 42, t: 48, b: 48 };
       const pw = W - pad.l - pad.r, phH = H - pad.t - pad.b;
@@ -894,7 +967,7 @@
 
       // 2. Metabolic Alkalosis (PaCO2 = 40 + 0.7*(HCO3 - 24) +/- 4)
       const mbU = [], mbL = [];
-      for (let h = 26; h <= 54; h += 2) { const base = 40 + 0.7*(h - 24); mbU.push([phFrom(h, base - 4), h]); mbL.push([phFrom(h, base + 4), h]); }
+      for (let h = 26; h <= 54; h += 2) { const base = 40 + 0.7*(h - 24); mbU.push([phFrom(h, base - 5), h]); mbL.push([phFrom(h, base + 5), h]); }
       drawBand(mbU, mbL, bandColor, bandEdge);
 
       // 3. Acute Respiratory Acidosis (HCO3 = 24.5 + (1 +/- 0.5)*(PCO2 - 40)/10)
@@ -921,10 +994,10 @@
       }
       drawBand(aralkU, aralkL, bandColor, bandEdge);
 
-      // 6. Chronic Respiratory Alkalosis (HCO3 = 24.5 - (4.5 +/- 0.7)*(40 - PCO2)/10)
+      // 6. Chronic Respiratory Alkalosis (HCO3 = 24.5 - (5.0 +/- 0.7)*(40 - PCO2)/10)
       const cralkU = [], cralkL = [];
       for (let pco2 = 15; pco2 <= 35; pco2 += 2.5) {
-        const hU = 24.5 - 3.8*(40 - pco2)/10, hL = 24.5 - 5.2*(40 - pco2)/10;
+        const hU = 24.5 - 4.3*(40 - pco2)/10, hL = 24.5 - 5.7*(40 - pco2)/10;
         cralkU.push([phFrom(hU, pco2), hU]); cralkL.push([phFrom(hL, pco2), hL]);
       }
       drawBand(cralkU, cralkL, bandColor, bandEdge);
@@ -1015,26 +1088,241 @@
       ctx.textAlign = 'left'; ctx.font = 'bold 10px Inter, sans-serif';
       ctx.fillText('PCO₂ (mmHg)', pad.l + pw - 58, pad.t + phH - 12);
 
-      // Live Patient Point
+      // Population-Aware Reference Marker (when non-adult)
+      if (state.population !== 'adult') {
+        const popPh = calcPH37fromHCO3(d.pop.hco3Ref, d.pop.pco2Ref);
+        const rx = Math.min(pad.l + pw, Math.max(pad.l, xOf(popPh)));
+        const ry = Math.min(pad.t + phH, Math.max(pad.t, yOf(d.pop.hco3Ref)));
+        ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(rx, ry, 8, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#10b981'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(d.pop.label + ' Ref', Math.min(pad.l + pw - 70, rx + 11), ry + 3);
+        ctx.restore();
+      }
+
+      // Live Patient Point & Locked Baseline Trajectory
       const px = Math.min(pad.l + pw, Math.max(pad.l, xOf(d.ph)));
       const py = Math.min(pad.t + phH, Math.max(pad.t, yOf(d.artHco3 ?? d.hco3)));
+      if (state.baseline) {
+        const bx = Math.min(pad.l + pw, Math.max(pad.l, xOf(state.baseline.ph)));
+        const by = Math.min(pad.t + phH, Math.max(pad.t, yOf(state.baseline.artHco3 ?? state.baseline.hco3)));
+        const dist = Math.hypot(px - bx, py - by);
+        if (dist > 4) {
+          ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(px, py); ctx.stroke();
+          const ang = Math.atan2(py - by, px - bx);
+          ctx.setLineDash([]); ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.moveTo(px - 14 * Math.cos(ang), py - 14 * Math.sin(ang));
+          ctx.lineTo(px - 22 * Math.cos(ang - 0.35), py - 22 * Math.sin(ang - 0.35));
+          ctx.lineTo(px - 22 * Math.cos(ang + 0.35), py - 22 * Math.sin(ang + 0.35));
+          ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+        ctx.save(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.fillStyle = isDark ? '#0d1016' : '#ffffff';
+        ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Base', bx, by - 9); ctx.restore();
+      }
       ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
       ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
 
+    function predictSaO2Severinghaus(pao2, ph) {
+      if (!Number.isFinite(pao2) || pao2 <= 0) return null;
+      const pao2Corr = pao2 * Math.pow(10, 0.48 * (ph - 7.40));
+      const p3 = Math.pow(pao2Corr, 3);
+      return 100 / (1 + 23400 / (p3 + 150 * pao2Corr));
+    }
+
+    function auditSampleValidity(d) {
+      const checks = [];
+      let criticalCount = 0, warnCount = 0;
+
+      // 1. Independent Cross-Method HCO3- / Serum TCO2 Check (ABG Potentiometry vs. Chemistry Analyzer)
+      if (Number.isFinite(state.meas_hco3)) {
+        const gasPco2 = (d.isVBG && state.mode === 'lab') ? state.pco2 : d.effPco2;
+        const gasPh = (d.isVBG && state.mode === 'lab') ? state.ph : d.ph;
+        const expectedTco2 = d.hco3 + 0.0307 * gasPco2;
+        const diffHco3 = state.meas_hco3 - expectedTco2;
+        const nonCircPh = calcPH37fromHCO3(state.meas_hco3, gasPco2);
+        const phDiff = Math.abs(gasPh - nonCircPh);
+        if (Math.abs(diffHco3) > 3.0 || phDiff > 0.06) {
+          warnCount++;
+          checks.push({
+            status: 'warn',
+            name: '1. Cross-Method HCO₃⁻ / TCO₂ (Blood Gas vs. Chemistry Panel)',
+            detail: `Discordant (${diffHco3 >= 0 ? '+' : ''}${diffHco3.toFixed(1)} mEq/L): Measured Lab HCO₃⁻/TCO₂ (${state.meas_hco3.toFixed(1)}) diverges from gas-derived HCO₃⁻ (${d.hco3.toFixed(1)}; expected TCO₂ ~${expectedTco2.toFixed(1)}). HH pH using lab HCO₃⁻ = ${nonCircPh.toFixed(2)} vs gas pH ${gasPh.toFixed(2)}. Suspect non-simultaneous draws, uncapped tube CO₂ loss, or analyzer drift.`
+          });
+        } else {
+          checks.push({
+            status: 'pass',
+            name: '1. Cross-Method HCO₃⁻ / TCO₂ (Blood Gas vs. Chemistry Panel)',
+            detail: `Concordant: Lab HCO₃⁻ (${state.meas_hco3.toFixed(1)}) matches gas HCO₃⁻ (${d.hco3.toFixed(1)}; expected TCO₂ ~${expectedTco2.toFixed(1)}) within ${Math.abs(diffHco3).toFixed(1)} mEq/L (HH pH ${nonCircPh.toFixed(2)}).`
+          });
+        }
+      } else {
+        checks.push({
+          status: 'info',
+          name: '1. Cross-Method HCO₃⁻ / TCO₂ (ABG vs. Chemistry Panel)',
+          detail: 'Pending — enter Measured Lab HCO₃⁻ / Serum TCO₂ above to run an independent cross-analyzer consistency check.'
+        });
+      }
+
+      // 2. Electroneutrality & Negative SIG Guardrail (Electrolytes vs. Blood Gas)
+      if (d.sig < -4.0 || d.agCorr < 2.0) {
+        warnCount++;
+        checks.push({
+          status: 'warn',
+          name: '2. Stewart Electroneutrality & Negative SIG Guardrail',
+          detail: `Violation (SIG_adj ${d.sig.toFixed(1)} mEq/L, AG_corr ${d.agCorr.toFixed(1)} mEq/L): Unmeasured cations exceed unmeasured anions beyond physiological limits. Suspect pseudohyperchloremia (bromide/iodide/salicylate ISE interference), pseudohyponatremia (severe hyperlipidemia/paraproteinemia), or pairing ABG & BMP from different resuscitation timepoints.`
+        });
+      } else {
+        checks.push({
+          status: 'pass',
+          name: '2. Stewart Electroneutrality & Negative SIG Guardrail',
+          detail: `Consistent: SIG_adj (${d.sig >= 0 ? '+' : ''}${d.sig.toFixed(1)} mEq/L) and AG_corr (${d.agCorr.toFixed(1)} mEq/L) satisfy charge conservation.`
+        });
+      }
+
+      // 3. Alveolar Gas Equation Physics Check (Air Bubble / Unrecorded FiO2)
+      if (!d.isVBG && d.aaGrad !== null) {
+        if (d.aaGrad < -5.0) {
+          warnCount++;
+          checks.push({
+            status: 'warn',
+            name: '3. Alveolar Gas Equation Physics (Air Bubble / FiO₂ Check)',
+            detail: `Impossible negative A-a gradient (${d.aaGrad.toFixed(0)} mmHg; PaO₂ ${state.pao2.toFixed(0)} > theoretical PAO₂ ${(state.pao2 + d.aaGrad).toFixed(0)} mmHg at FiO₂ ${state.fio2.toFixed(0)}%). Suspect air bubble in ABG syringe (which also artifactually lowers PaCO₂) or unrecorded supplemental O₂.`
+          });
+        } else {
+          checks.push({
+            status: 'pass',
+            name: '3. Alveolar Gas Equation Physics (Air Bubble / FiO₂ Check)',
+            detail: `Physically valid: PaO₂ (${state.pao2.toFixed(0)} mmHg) ≤ PAO₂ (${(state.pao2 + d.aaGrad).toFixed(0)} mmHg), A-a gradient ${d.aaGrad.toFixed(0)} mmHg.`
+          });
+        }
+      } else {
+        checks.push({
+          status: 'info',
+          name: '3. Alveolar Gas Equation Physics (Air Bubble / FiO₂ Check)',
+          detail: 'Skipped in VBG mode (venous PO₂ does not equilibrate with alveolar PAO₂).'
+        });
+      }
+
+      // 4. Venous Admixture & Liquid Heparin Syringe Dilution Signatures
+      const predSao2 = predictSaO2Severinghaus(state.pao2, d.ph);
+      const effSao2 = Number.isFinite(state.sao2) ? state.sao2 : predSao2;
+      const venousSuspect = !d.isVBG && (
+        (Number.isFinite(state.spo2) && Number.isFinite(effSao2) && (state.spo2 - effSao2) > 7 && state.pao2 < 52) ||
+        (Number.isFinite(state.spo2) && state.spo2 >= 92 && state.pao2 < 50)
+      );
+      const heparinSuspect = state.ca < 1.70 && d.effPco2 < 28 && d.hco3 < 18 && state.cl <= 108 && d.sig < 3.0;
+      if (venousSuspect || heparinSuspect) {
+        warnCount++;
+        const reasons = [];
+        if (venousSuspect) reasons.push(`Possible venous sample labeled as ABG (PaO₂ ${state.pao2.toFixed(0)} mmHg / ${Number.isFinite(state.sao2) ? 'SaO₂' : 'pred SaO₂'} ${effSao2.toFixed(0)}% vs pulse SpO₂ ${state.spo2.toFixed(0)}% — also consider dyshemoglobinemia or pulse-oximeter artifact).`);
+        if (heparinSuspect) reasons.push(`Possible liquid heparin syringe dilution (low iCa²⁺ ${state.ca.toFixed(2)} mEq/L with low PaCO₂ ${d.effPco2.toFixed(0)} mmHg and HCO₃⁻ ${d.hco3.toFixed(1)} mmol/L — or genuine hypocalcemia with hyperventilation).`);
+        checks.push({ status: 'warn', name: '4. Pre-Analytical Specimen Integrity (Venous Mix / Heparin)', detail: reasons.join(' ') });
+      } else {
+        checks.push({
+          status: 'pass',
+          name: '4. Pre-Analytical Specimen Integrity (Venous Mix / Heparin)',
+          detail: Number.isFinite(state.spo2)
+            ? `No venous admixture or heparin dilution signature (SpO₂ ${state.spo2.toFixed(0)}% vs ${Number.isFinite(state.sao2) ? 'measured' : 'predicted'} SaO₂ ${effSao2 ? effSao2.toFixed(0) + '%' : '—'}).`
+            : 'No heparin dilution signature (enter optional Pulse SpO₂ in Section 5 to screen for accidental venous puncture).'
+        });
+      }
+
+      // 5. Physiological Survival & Electrolyte Plausibility Bounds
+      const boundIssues = [];
+      if (d.ph < 6.75 || d.ph > 7.80 || d.effPco2 < 8 || d.effPco2 > 160 || state.na < 100 || state.na > 185) {
+        criticalCount++;
+        boundIssues.push('One or more core values sit outside human survival limits — verify units (kPa vs mmHg) and decimal placement.');
+      }
+      if (state.na - state.cl < 15 || state.na - state.cl > 55) {
+        warnCount++;
+        boundIssues.push(`Extreme Na⁺ − Cl⁻ difference (${(state.na - state.cl).toFixed(0)} mEq/L) — verify electrolyte transcription.`);
+      }
+      if (d.osmGap < -15) {
+        warnCount++;
+        boundIssues.push(`Negative Osmolal Gap (${d.osmGap.toFixed(1)} mOsm/kg) — verify Measured Osm, Na⁺, Glucose, BUN, and Ethanol.`);
+      }
+      if (boundIssues.length > 0) {
+        checks.push({ status: criticalCount > 0 ? 'crit' : 'warn', name: '5. Physiological Survival & Unit Plausibility Bounds', detail: boundIssues.join(' ') });
+      } else {
+        checks.push({ status: 'pass', name: '5. Physiological Survival & Unit Plausibility Bounds', detail: 'All implemented consistency and plausibility checks passed (does not exclude all analytical or pre-analytical errors).' });
+      }
+
+      // Non-Independent Transcription Check (Explicitly labeled as non-independent)
+      const hhFromEntered = calcPH37fromHCO3(Number.isFinite(state.meas_hco3) ? state.meas_hco3 : d.hco3, d.effPco2);
+      const transcriptionNote = Number.isFinite(state.meas_hco3)
+        ? `<strong>Data-Entry Transcription Check (HH / Kassirer-Bleich):</strong> Using entered Lab HCO₃⁻ (${state.meas_hco3.toFixed(1)}) and PaCO₂ (${d.effPco2.toFixed(1)}), HH predicts pH ${hhFromEntered.toFixed(2)} vs entered pH ${d.ph.toFixed(2)} (Δ ${Math.abs(d.ph - hhFromEntered).toFixed(2)}).`
+        : `<strong>Data-Entry Transcription Check (HH / Kassirer-Bleich):</strong> HCO₃⁻ (${d.hco3.toFixed(1)} mmol/L) is derived from pH (${d.ph.toFixed(2)}) and PaCO₂ (${d.effPco2.toFixed(1)} mmHg). Enter Lab HCO₃⁻/TCO₂ for an independent cross-analyzer check.`;
+
+      const overallStatus = criticalCount > 0 ? 'crit' : (warnCount > 0 ? 'warn' : 'pass');
+      const summaryText = criticalCount > 0
+        ? `${criticalCount} critical physiological bound violation${criticalCount > 1 ? 's' : ''}`
+        : (warnCount > 0 ? `${warnCount} cross-method / pre-analytical alert${warnCount > 1 ? 's' : ''}` : 'Implemented consistency checks passed');
+
+      return { overallStatus, warnCount, criticalCount, summaryText, checks, transcriptionNote };
+    }
+
+    function renderValidityAudit(d) {
+      const audit = auditSampleValidity(d);
+      const card = document.getElementById('validity-audit-card');
+      const badge = document.getElementById('validity-status-badge');
+      const inline = document.getElementById('validity-summary-inline');
+      const listEl = document.getElementById('validity-checks-list');
+      const transEl = document.getElementById('validity-transcription-box');
+      if (!card || !badge) return;
+
+      card.classList.remove('border-emerald-500/30', 'border-amber-500/40', 'border-rose-500/50');
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded border';
+      if (audit.overallStatus === 'crit') {
+        card.classList.add('border-rose-500/50');
+        badge.classList.add('bg-rose-500/20', 'text-rose-300', 'border-rose-500/35');
+        badge.textContent = 'Critical Bound Violation';
+        card.open = true;
+      } else if (audit.overallStatus === 'warn') {
+        card.classList.add('border-amber-500/40');
+        badge.classList.add('bg-amber-500/20', 'text-amber-300', 'border-amber-500/35');
+        badge.textContent = `${audit.warnCount} Pre-Analytical Alert${audit.warnCount > 1 ? 's' : ''}`;
+        card.open = true;
+      } else {
+        card.classList.add('border-emerald-500/30');
+        badge.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-500/30');
+        badge.textContent = 'Independent Checks Clear';
+      }
+      if (inline) inline.textContent = audit.summaryText;
+
+      if (listEl) {
+        listEl.innerHTML = audit.checks.map(c => {
+          const icon = c.status === 'crit' ? '✕' : (c.status === 'warn' ? '!' : (c.status === 'pass' ? '✓' : '•'));
+          const cls = c.status === 'crit' ? 'text-rose-300 bg-rose-500/10 border-rose-500/25'
+            : (c.status === 'warn' ? 'text-amber-200 bg-amber-500/10 border-amber-500/25'
+            : (c.status === 'pass' ? 'text-emerald-200 bg-emerald-500/5 border-emerald-500/20'
+            : 'text-slate-300 bg-[#0b0d11] border-[#232834]'));
+          return `<div class="rounded-lg border px-2.5 py-1.5 ${cls}"><div class="font-semibold text-[11px]">${icon} ${c.name}</div><div class="text-[11px] opacity-90 mt-0.5 leading-snug">${c.detail}</div></div>`;
+        }).join('');
+      }
+      if (transEl) transEl.innerHTML = audit.transcriptionNote;
+      return audit;
+    }
+
     function buildClinicalPearls(d) {
       const pearls = [];
-      if (state.mode === 'lab' && state.meas_hco3 !== null && Math.abs(state.meas_hco3 - d.hco3) > 2.0) {
-        pearls.push(`<strong>HCO₃⁻ Concordance Alert:</strong> Entered BMP HCO₃⁻ (${state.meas_hco3.toFixed(1)}) differs from HH-calculated HCO₃⁻ (${d.hco3.toFixed(1)}).`);
+      if (state.mode === 'lab' && state.meas_hco3 !== null) {
+        const expTco2 = d.hco3 + 0.0307 * (d.isVBG ? state.pco2 : d.effPco2);
+        if (Math.abs(state.meas_hco3 - expTco2) > 3.0) {
+          pearls.push(`<strong>TCO₂ Concordance Alert:</strong> Entered BMP HCO₃⁻/TCO₂ (${state.meas_hco3.toFixed(1)}) differs from expected gas TCO₂ (${expTco2.toFixed(1)}).`);
+        }
       }
       if (d.effAlb > 2.0 && (d.effSIG < -2 || d.effLac < -2 || d.effCl < -2)) {
         pearls.push(`<strong>Masked Acidosis:</strong> Hypoalbuminemia (+${d.effAlb.toFixed(1)} mEq/L) partially masks metabolic acidosis (AG ${d.ag.toFixed(1)} vs AG_corr ${d.agCorr.toFixed(1)}, SIG ${d.sig.toFixed(1)}).`);
       }
       if (d.sig > 3 && d.osmGap > 10) pearls.push(`<strong>High SIG + Osmolal Gap (${d.osmGap.toFixed(1)}):</strong> Non-specific screening prompt—consider toxic alcohol workup alongside ketoacidosis, renal failure, or other unmeasured osmoles.`);
       else if (d.sig > 3) pearls.push(`<strong>High-SIG Differential (GOLDMARK):</strong> Glycols, Oxoproline, L/D-lactate, Methanol, Aspirin, Renal failure, Ketoacidosis.`);
-      if (d.effCl < -3 && d.sig <= 2) {
+      if (d.effCl < -3 && d.sig <= 5.0) {
         let rtaNote = '';
         if (state.unh4 !== null) {
           rtaNote = `Spot U-NH₄⁺ ${state.unh4.toFixed(0)} mmol/L → ` + (state.unh4 >= 40 ? 'supportive of intact ammoniagenesis (interpret with urine flow/concentration)' : 'lower spot concentration (does not alone exclude intact excretion if polyuric; consider Type 1/4 RTA)');
@@ -1042,7 +1330,9 @@
           rtaNote = `UAG ${d.uag.toFixed(0)} & UOG ${d.uog.toFixed(0)}`;
           if (state.una < 25) rtaNote += ' (Urine Na⁺ < 25 limits UAG)';
           else if (d.uag < -10 || d.uog > 150) rtaNote += ' → intact NH₄⁺ (GI loss / Type 2 RTA)';
+          else if (d.uag > 10 && state.uph < 5.5 && state.k > 5.2) rtaNote += ' & U-pH < 5.5 with hyperkalemia → hypoaldosteronism / Type 4 RTA';
           else if (d.uag > 10 && state.uph > 5.5) rtaNote += ' & U-pH > 5.5 → impaired distal acidification (Type 1 RTA)';
+          rtaNote += ' (UAG caveat: ketoanions, toluene/hippurate, or marked polyuria can confound UAG)';
         }
         pearls.push(`<strong>Hyperchloremic NAGMA:</strong> ${rtaNote}.`);
       }
@@ -1099,7 +1389,7 @@
       const hhAcid = /metabolic acidosis/i.test(hh.detail), stAcid = /acidosis|unmeasured anions/i.test(stMeta);
       const hhAlk = /metabolic alkalosis/i.test(hh.detail), stAlk = /alkalosis|unmeasured cations/i.test(stMeta);
       if (d.ph >= 7.35 && d.ph <= 7.45 && (hh.title.includes('Mixed') || st.title.includes('Mixed'))) return ' [Cross-check: near-normal pH with opposing processes]';
-      return ((hhAcid !== stAcid) || (hhAlk && !stAlk)) ? ' [Cross-check: HH vs. Steward disorder call differs]' : '';
+      return ((hhAcid !== stAcid) || (hhAlk && !stAlk)) ? ' [Cross-check: HH vs. Stewart disorder call differs]' : '';
     }
     function renderAll() {
       const d = computeAll();
@@ -1127,10 +1417,11 @@
 
       const concEl = document.getElementById('lab-concordance-badge');
       if (state.mode === 'lab' && state.meas_hco3 !== null) {
-        const diff = Math.abs(state.meas_hco3 - d.hco3);
+        const expTco2 = d.hco3 + 0.0307 * (d.isVBG ? state.pco2 : d.effPco2);
+        const diff = Math.abs(state.meas_hco3 - expTco2);
         concEl.classList.remove('hidden', 'bg-emerald-500/15', 'text-emerald-300', 'bg-rose-500/15', 'text-rose-300');
-        if (diff > 2.0) { concEl.classList.add('bg-rose-500/15', 'text-rose-300'); concEl.textContent = `Discordant: ${state.meas_hco3.toFixed(1)} vs HH ${d.hco3.toFixed(1)}`; }
-        else { concEl.classList.add('bg-emerald-500/15', 'text-emerald-300'); concEl.textContent = `Concordant with HH (${d.hco3.toFixed(1)})`; }
+        if (diff > 3.0) { concEl.classList.add('bg-rose-500/15', 'text-rose-300'); concEl.textContent = `Discordant: ${state.meas_hco3.toFixed(1)} vs exp TCO₂ ${expTco2.toFixed(1)}`; }
+        else { concEl.classList.add('bg-emerald-500/15', 'text-emerald-300'); concEl.textContent = `Concordant with TCO₂ (${expTco2.toFixed(1)})`; }
       } else concEl.classList.add('hidden');
 
       if (state.baseline) {
@@ -1166,6 +1457,7 @@
       const crossNote = crossCheckNote(d, hh, st);
       document.getElementById('diag-integrated-text').textContent = `${hh.title}: ${st.detail} (SBE ${d.sbe >= 0 ? '+' : ''}${d.sbe.toFixed(1)} | SIG ${d.sig.toFixed(1)} | AG_corr ${d.agCorr.toFixed(1)} mEq/L)${crossNote}${notExcluded}`;
 
+      renderValidityAudit(d);
       buildClinicalPearls(d);
       tintInput('in-ph', d.ph < 7.35 ? 'acid' : (d.ph > 7.45 ? 'alk' : 'norm'));
       tintInput('in-pco2', d.effPco2 > d.pop.pco2Range[1] ? 'acid' : (d.effPco2 < d.pop.pco2Range[0] ? 'alk' : 'norm'));
@@ -1208,7 +1500,7 @@
 
       document.getElementById('equations-grid').innerHTML = `
         <div class="formula-card"><div class="font-bold text-slate-200">37°C vs Patient Temp (${state.temp.toFixed(1)}°C)</div><div class="font-mono-num text-sky-400 mt-1">pH₃₇=${formatNum(d.ph,2)} &rarr; pH_T=${formatNum(d.phT,2)} (PCO₂_T ${formatNum(d.pco2T,1)})</div></div>
-        <div class="formula-card"><div class="font-bold text-slate-200">SIDₐ, SIDᵢ &amp; SIDₑ</div><div class="font-mono-num text-indigo-400 mt-1">SIDₐ=${formatNum(d.sida,1)} | SIDᵢ=${formatNum(d.sidi,1)} | SIDₑ=${formatNum(d.side,1)}</div></div>
+        <div class="formula-card"><div class="font-bold text-slate-200">SIDₐ, SIDᵢ &amp; SIDₑ</div><div class="font-mono-num text-indigo-400 mt-1">SIDₐ=${formatNum(d.sida,1)} | SIDᵢ(Na+K−Cl)=${formatNum(d.sidi,1)} | SIDₑ=${formatNum(d.side,1)}</div><div class="text-[10px] text-slate-400 mt-0.5">SIG_adj = SIDₐ − SIDₑ − pop. offset (${d.sigOffset.toFixed(2)}); differs from unadjusted raw SIG.</div></div>
         <div class="formula-card"><div class="font-bold text-slate-200">Aₜₒₜ &amp; SBE Residual</div><div class="font-mono-num text-amber-400 mt-1">[Alb⁻]=${formatNum(d.albCharge,1)} | [Pᵢ⁻]=${formatNum(d.phosCharge,1)} | Res=${formatNum(d.sbeResidual,1)}</div></div>
         <div class="formula-card"><div class="font-bold text-slate-200">AG_corr, Δ/Δ &amp; OsmGap</div><div class="font-mono-num text-rose-400 mt-1">AG_corr=${formatNum(d.agCorr,1)} | Δ/Δ=${d.deltaDeltaText} | OsmGap=${formatNum(d.osmGap,1)}</div></div>
       `;
@@ -1218,12 +1510,12 @@
       drawClassicNomogram(d);
       updateV3Blocks(d);
       updateCharts(d);
-      try { localStorage.setItem('steward_workbench_v1', JSON.stringify(pickPersistState(state))); } catch (e) {}
+      try { localStorage.setItem('stewart_workbench_v1', JSON.stringify(pickPersistState(state))); } catch (e) {}
     }
 
     function updateCharts(d) {
       if (typeof Chart === 'undefined') return;
-      const labels = ['Free Water (Na⁺)', 'Chloride (Cl⁻corr)', 'K⁺ / Ca²⁺ / Mg²⁺', 'Lactate⁻', 'Albumin (Atot)', 'Phosphate (Atot)', 'Unmeasured (SIG)', 'NET STEWARD SUM', 'Van Slyke SBE (vs pop. ref)'];
+      const labels = ['Free Water (Na⁺)', 'Chloride (Cl⁻corr)', 'K⁺ / Ca²⁺ / Mg²⁺', 'Lactate⁻', 'Albumin (Atot)', 'Phosphate (Atot)', 'Unmeasured (SIG)', 'NET STEWART SUM', 'Van Slyke SBE (vs pop. ref)'];
       const values = [d.effWater, d.effCl, d.effCations, d.effLac, d.effAlb, d.effPhos, d.effSIG, d.netMetabolic, d.sbe - d.sbeRef];
       const colors = values.map((v, idx) => idx === 8 ? '#10b981' : (idx === 7 ? '#f59e0b' : (v < 0 ? '#fb7185' : '#38bdf8')));
       const barLabelsPlugin = {
@@ -1263,7 +1555,7 @@
       } else { gambData.forEach((arr, i) => chartGamblegram.data.datasets[i].data = arr); chartGamblegram.update(); }
 
       const sidGrid = []; for (let s = 20; s <= 56; s += 2) sidGrid.push(s);
-      const sensCurve = (pco2) => sidGrid.map(s => ({ x: s, y: solveStewardPH37(s - d.sigOffset, state.mode === 'sim' ? state.uma : d.sig, pco2, d.alb_gL, d.phos_mmolL) }));
+      const sensCurve = (pco2) => sidGrid.map(s => ({ x: s, y: solveStewartPH37(s - d.sigOffset, state.mode === 'sim' ? state.uma : d.sig, pco2, d.alb_gL, d.phos_mmolL) }));
       if (!chartSensitivity) {
         chartSensitivity = new Chart(document.getElementById('chart-sensitivity').getContext('2d'), {
           type: 'scatter',
@@ -1284,6 +1576,19 @@
 
     function renderSnapshots() {
       document.getElementById('snapshot-count').textContent = state.snapshots.length;
+      const deltaEl = document.getElementById('serial-deltas');
+      if (deltaEl) {
+        if (state.snapshots.length >= 2) {
+          const a = state.snapshots[0], b = state.snapshots[state.snapshots.length - 1];
+          const fmtD = (v, d) => (v >= 0 ? '+' : '') + v.toFixed(d);
+          deltaEl.classList.remove('hidden');
+          deltaEl.innerHTML = `<span class="text-slate-400 font-sans font-semibold">Net Change (#1 → #${state.snapshots.length}):</span>`
+            + `<span>ΔpH <strong class="text-white">${fmtD(b.ph - a.ph, 2)}</strong></span>`
+            + `<span>ΔSID<sub>a</sub> <strong class="text-sky-400">${fmtD(b.sida - a.sida, 1)}</strong></span>`
+            + `<span>ΔSIG <strong class="text-rose-400">${fmtD(b.sig - a.sig, 1)}</strong></span>`
+            + `<span>ΔLac <strong class="text-amber-300">${fmtD(b.lac - a.lac, 1)}</strong></span>`;
+        } else { deltaEl.classList.add('hidden'); }
+      }
       const tbody = document.getElementById('tbody-serial');
       tbody.innerHTML = state.snapshots.length === 0
         ? '<tr><td colspan="9" class="py-4 text-center text-slate-500 font-sans">No snapshots saved yet.</td></tr>'
@@ -1337,8 +1642,8 @@
       testCase('Resp Comp 1: Chronic resp acidosis not called met alkalosis', { pco2: 60, ph: 7.34 }, 'lab', d => { const t = interpretHH(d).detail; return /chronic respiratory acidosis/i.test(t) && !/metabolic alkalosis/i.test(t); });
       testCase('Resp Comp 2: Chronic resp alkalosis not called met acidosis', { pco2: 22, ph: 7.49, cl: 111 }, 'lab', d => { const t = interpretHH(d).detail; return /chronic respiratory alkalosis/i.test(t) && !/metabolic acidosis/i.test(t); });
       testCase('Resp Comp 3: Acute-on-chronic resp acidosis (PaCO2 64, pH 7.26)', { pco2: 64, ph: 7.26 }, 'lab', d => /respiratory acidosis/i.test(interpretHH(d).detail) && !/metabolic alkalosis/i.test(interpretHH(d).detail));
-      testCase('Steward: Strong cation excess (Mg 4.2) flagged', { mg: 4.2 }, 'sim', d => /cation alkalosis/i.test(interpretStewart(d).detail));
-      testCase('Sanitize: Secondary inputs (glu, rq, osm_meas) clamped', { glu: 5000, rq: 2.5, osm_meas: 50 }, 'lab', d => d.clamped.length >= 3 && state.glu === 95);
+      testCase('Stewart: Strong cation excess (Mg 4.2) flagged', { mg: 4.2 }, 'sim', d => /cation alkalosis/i.test(interpretStewart(d).detail));
+      results.push({ name: 'Sanitize: Secondary inputs (glu, rq, osm_meas) clamped without mutating live state', pass: (() => { const prevGlu = state.glu; const d = computeAll({ ...state, ...NORMAL, glu: 5000, rq: 2.5, osm_meas: 50 }); return d.clamped.length >= 3 && state.glu === prevGlu; })() });
             testCase('Invariant 7: VBG HCO3 calculated from original venous pH/PCO2', { sampleType: 'vbg', pco2: 44, ph: 7.37 }, 'lab', d => Math.abs(d.hco3 - calcHCO3_37(7.37, 44)) < 1e-6);
       testCase('Invariant 8: VBG SBE & BE_wb use unshifted venous pH/HCO3 pair', { sampleType: 'vbg', pco2: 44, ph: 7.37 }, 'lab', d => Math.abs(d.sbe - 0.9287 * (d.hco3 - 24.4 + 14.83 * (7.37 - 7.40))) < 1e-6);
       testCase('Calibration: Normal Pregnancy (Na 137, Cl 106, Alb 3.3, PaCO2 30, pH 7.44) is Normal', { population: 'pregnancy', na: 137, cl: 106, pco2: 30, alb_gdl: 3.3, ph: 7.44 }, 'lab', d => interpretHH(d).title === 'Normal (Pregnancy)' && Math.abs(d.sig) < 2.5);
@@ -1349,11 +1654,19 @@
       testCase('Residual: normal neonatal and pregnancy labs reconcile (|residual| < 2.5)', { population: 'neonate', na: 138, k: 4.5, cl: 105, pco2: 35, alb_gdl: 3.5, phos_mgdl: 6.0, ph: 7.39 }, 'lab', d => Math.abs(d.sbeResidual) < 2.5 && Math.abs(computeAll({ ...state, ...NORMAL, mode: 'lab', sampleType: 'abg', population: 'pregnancy', na: 137, cl: 106, pco2: 30, alb_gdl: 3.3, ph: 7.44 }).sbeResidual) < 2.5);
       testCase('Security: escHtml neutralises markup', {}, 'lab', () => escHtml('<img src=x onerror=1>"&\'') === '&lt;img src=x onerror=1&gt;&quot;&amp;&#39;');
       testCase('Import: bogus population/mode/support/strings are rejected; snapshot text is kept only as text', {}, 'lab', () => { const o = sanitizeImportedState({ population: 'bogus', mode: 'x', support: '<img>', na: '<b>', cl: 99, snapshots: [{ time: 't', event: '<i>', ph: 7.4, pco2: 40, hco3: 24, sbe: 0, na: 140, cl: 104, sida: 42, sig: 0, lac: 1 }, { event: 'bad' }] }); return o.population === undefined && o.mode === undefined && o.support === undefined && o.na === undefined && o.cl === 99 && o.snapshots.length === 1 && o.snapshots[0].event === '<i>'; });
-      testCase('Cross-check: pure chronic respiratory acidosis is not a HH/Steward disorder disagreement', { pco2: 60, ph: 7.34 }, 'lab', d => !/differs/.test(crossCheckNote(d, interpretHH(d), interpretStewart(d))));
+      testCase('Cross-check: pure chronic respiratory acidosis is not a HH/Stewart disorder disagreement', { pco2: 60, ph: 7.34 }, 'lab', d => !/differs/.test(crossCheckNote(d, interpretHH(d), interpretStewart(d))));
       testCase('Cross-check: high-SIG + vomiting (t4) is agreement', { ...v3Cases.t4.values }, 'lab', d => !/differs/.test(crossCheckNote(d, interpretHH(d), interpretStewart(d))));
       testCase('Harmonization: K 5.6 does not trigger cation alkalosis', { k: 5.6, cl: 112, ph: 7.28 }, 'lab', d => !/cation alkalosis/i.test(interpretStewart(d).detail));
       testCase('Evidence band: mid-Winter PaCO₂ is "Appropriate", band edge is "Borderline"', { pco2: 24, ph: 7.25, cl: 112 }, 'lab', d => /Appropriate/.test(interpretHH({ ...d, effPco2: 1.5 * d.tradHco3 + 8 }).detail) && /Borderline/.test(interpretHH({ ...d, effPco2: 1.5 * d.tradHco3 + 6.1 }).detail));
       testCase('Scenario 13: SBE Residual bounded', { cl: 115 }, 'sim', d => Math.abs(d.sbeResidual) < 2.5);
+      results.push({ name: 'Validity 1: Air-bubble negative A-a gradient flagged', pass: (() => { const prev = { ...state }; Object.assign(state, NORMAL, { sampleType: 'abg', pao2: 125, fio2: 21, pco2: 32 }); const ok = auditSampleValidity(computeAll()).checks.some(c => c.name.includes('Alveolar') && c.status === 'warn'); Object.assign(state, prev); return ok; })() });
+      results.push({ name: 'Validity 2: Negative SIG electroneutrality violation flagged', pass: (() => { const prev = { ...state }; Object.assign(state, NORMAL, { cl: 120, ph: 7.40, pco2: 40 }); const ok = auditSampleValidity(computeAll({ ...state, mode: 'lab' })).checks.some(c => c.name.includes('Electroneutrality') && c.status === 'warn'); Object.assign(state, prev); return ok; })() });
+      results.push({ name: 'Validity 3: Cross-method Lab TCO2 vs ABG HCO3 mismatch flagged', pass: (() => { const prev = { ...state }; Object.assign(state, NORMAL, { mode: 'lab', ph: 7.40, pco2: 40, meas_hco3: 16 }); const ok = auditSampleValidity(computeAll()).checks.some(c => c.name.includes('Cross-Method') && c.status === 'warn'); Object.assign(state, prev); return ok; })() });
+      results.push({ name: 'Validity 4: Venous admixture (high SpO2 + low PaO2) flagged', pass: (() => { const prev = { ...state }; Object.assign(state, NORMAL, { sampleType: 'abg', pao2: 42, spo2: 97 }); const ok = auditSampleValidity(computeAll()).checks.some(c => c.name.includes('Specimen Integrity') && c.status === 'warn'); Object.assign(state, prev); return ok; })() });
+      testCase('VBG Sync pH: solvePhFromHco3() uses raw venous PCO2 with zero side effects', { sampleType: 'vbg', pco2: 44 }, 'lab', () => { const ph = solvePhFromHco3(24.5, 44); return Math.abs(calcHCO3_37(ph, 44) - 24.5) < 0.6; });
+      testCase('VBG Consistency: Atot, SIDe, SIG use unshifted venous pH', { sampleType: 'vbg', pco2: 44, ph: 7.37 }, 'lab', d => Math.abs(d.albCharge - calcAlbCharge(7.37, 42)) < 1e-6 && Math.abs(d.sig - (d.sida - d.sigOffset - d.side)) < 1e-6);
+      testCase('Stewart Mixed Branch: DKA + Vomiting + PaCO2 43 not misclassified as resp disorder', { pco2: 43, cl: 86, ph: 7.42, lac: 1.2 }, 'lab', d => !/Respiratory (acidosis|alkalosis)/i.test(interpretStewart(d).detail));
+      results.push({ name: 'Self-check Cases 1–19: All 19 vignettes match expected HCO3, SIG, AG_corr (±0.15)', pass: Object.keys(v3Cases).length === 19 && Object.values(v3Cases).every(c => { const d = computeAll({ ...state, ...NORMAL, mode: 'lab', sampleType: 'abg', population: c.pop || 'adult', ...c.values }); return Math.abs(d.hco3 - c.expected.hco3) <= 0.15 && Math.abs(d.sig - c.expected.sig) <= 0.15 && Math.abs(d.agCorr - c.expected.agCorr) <= 0.15 && Math.abs(d.osmGap) < 60; }) });
       const passed = results.filter(r => r.pass).length, box = document.getElementById('selftest-results');
       box.classList.remove('hidden');
       box.innerHTML = `<div class="font-bold text-white mb-1">Validation Suite: ${passed} / ${results.length} Passed</div>` + results.map(r => `<div class="flex items-center gap-2 text-[11px] ${r.pass ? 'text-emerald-400' : 'text-rose-400 font-bold'}"><span>${r.pass ? '✓' : '✗'}</span><span>${r.name}</span></div>`).join('');
@@ -1381,6 +1694,8 @@
       if (inPhos && document.activeElement !== inPhos) inPhos.value = state.unit === 'us' ? phosVal.toFixed(1) : phosVal.toFixed(2);
       if (rngPhos && document.activeElement !== rngPhos) rngPhos.value = phosVal;
       const hco3El = document.getElementById('in-hco3'); if (hco3El && document.activeElement !== hco3El) hco3El.value = Number.isFinite(state.meas_hco3) ? state.meas_hco3 : '';
+      const spo2El = document.getElementById('in-spo2'); if (spo2El && document.activeElement !== spo2El) spo2El.value = Number.isFinite(state.spo2) ? state.spo2 : '';
+      const sao2El = document.getElementById('in-sao2'); if (sao2El && document.activeElement !== sao2El) sao2El.value = Number.isFinite(state.sao2) ? state.sao2 : '';
       const nh4El = document.getElementById('in-unh4'); if (nh4El && document.activeElement !== nh4El) nh4El.value = Number.isFinite(state.unh4) ? state.unh4 : '';
       const supEl = document.getElementById('in-support'); if (supEl) supEl.value = state.support || 'none';
       const popEl = document.getElementById('sel-population'); if (popEl) popEl.value = state.population;
@@ -1419,12 +1734,14 @@
     });
 
     document.getElementById('in-hco3').addEventListener('input', e => { const v = parseFloat(e.target.value); state.meas_hco3 = Number.isFinite(v) ? v : null; renderAll(); });
-    document.getElementById('btn-sync-ph-hh').addEventListener('click', () => {
-      const hco3Val = state.meas_hco3; if (!Number.isFinite(hco3Val) || hco3Val <= 0) { showToast('Enter Lab HCO₃⁻ first'); return; }
-      const pco2_37 = (state.sampleType === 'vbg') ? Math.max(10, state.pco2 - 4.0) : state.pco2;
-      const solvedPh = calcPH37fromHCO3(hco3Val, pco2_37);
-      state.ph = state.sampleType === 'vbg' ? solvedPh - 0.03 : solvedPh; syncInputsFromState(); renderAll(); showToast('Solved pH from HCO₃⁻');
-    });
+    function solvePhFromHco3(hco3Val, pco2Val) { return Number(calcPH37fromHCO3(hco3Val, pco2Val).toFixed(2)); }
+    function syncPhFromHco3() {
+      const hco3Val = state.meas_hco3; if (!Number.isFinite(hco3Val) || hco3Val <= 0) { showToast('Enter Lab HCO₃⁻ first'); return false; }
+      state.ph = solvePhFromHco3(hco3Val, state.pco2);
+      if (state.mode !== 'lab') setMode('lab'); else renderAll();
+      syncInputsFromState(); showToast('Solved pH from HCO₃⁻'); return true;
+    }
+    document.getElementById('btn-sync-ph-hh').addEventListener('click', syncPhFromHco3);
 
     ['in-alb', 'rng-alb'].forEach(id => { const el = document.getElementById(id), h = e => { const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; state.alb_gdl = state.unit === 'us' ? v : v / 10.0; document.getElementById(id === 'in-alb' ? 'rng-alb' : 'in-alb').value = v; renderAll(); }; el.addEventListener('input', h); el.addEventListener('change', h); });
     ['in-phos', 'rng-phos'].forEach(id => { const el = document.getElementById(id), h = e => { const v = parseFloat(e.target.value); if (!Number.isFinite(v)) return; state.phos_mgdl = state.unit === 'us' ? v : v * 3.097; document.getElementById(id === 'in-phos' ? 'rng-phos' : 'in-phos').value = v; renderAll(); }; el.addEventListener('input', h); el.addEventListener('change', h); });
@@ -1432,6 +1749,8 @@
     ['una', 'uk', 'ucl', 'uph', 'uosm', 'uurea', 'uglu', 'baropress', 'rq', 'peep', 'agNormal'].forEach(k => { const el = document.getElementById(`in-${k}`), h = e => { const v = parseFloat(e.target.value); if (k === 'agNormal' && e.target.value.trim() === '') { state.agNormal = null; renderAll(); } else if (Number.isFinite(v)) { state[k] = v; renderAll(); } }; el.addEventListener('input', h); el.addEventListener('change', h); });
     document.getElementById('in-support').addEventListener('change', e => { state.support = e.target.value; renderAll(); });
     document.getElementById('in-unh4').addEventListener('input', e => { const v = parseFloat(e.target.value); state.unh4 = Number.isFinite(v) ? v : null; renderAll(); });
+    document.getElementById('in-spo2').addEventListener('input', e => { const v = parseFloat(e.target.value); state.spo2 = Number.isFinite(v) ? v : null; renderAll(); });
+    document.getElementById('in-sao2').addEventListener('input', e => { const v = parseFloat(e.target.value); state.sao2 = Number.isFinite(v) ? v : null; renderAll(); });
 
         function getPopNormals(popKey) {
       const pop = POPULATIONS[popKey] || POPULATIONS.adult;
@@ -1464,27 +1783,38 @@
       const map = [[/\bp[hH]\b\s*[:=]?\s*(\d\.\d{1,2})/, 'ph', true], [/\bp[a]?co2\b\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)/i, 'pco2', false], [/\bna\b\s*[:=]?\s*(\d{3}(?:\.\d+)?)/i, 'na', false], [/\bcl\b\s*[:=]?\s*(\d{2,3}(?:\.\d+)?)/i, 'cl', false], [/\bk\b\s*[:=]?\s*(\d(?:\.\d+)?)/i, 'k', false], [/\blac(?:tate)?\b\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i, 'lac', false], [/\balb(?:umin)?\b\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i, 'alb_gdl', false], [/\bphos(?:phate)?\b\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i, 'phos_mgdl', false]];
       let foundPh = Boolean(slash);
       map.forEach(([rx, key, isPh]) => { const m = txt.match(rx); if (m) { let v = parseFloat(m[1]); if (key === 'alb_gdl' && v >= 10) v /= 10; state[key] = v; if (isPh) foundPh = true; } });
+      let anyMatch = Boolean(slash);
+      map.forEach(([rx]) => { if (txt.match(rx)) anyMatch = true; });
       const hco3Match = txt.match(/\bhco3\b\s*[:=]?\s*(\d{1,2}(?:\.\d+)?)/i);
-      if (hco3Match) { const hVal = parseFloat(hco3Match[1]); state.meas_hco3 = hVal; document.getElementById('in-hco3').value = hVal; if (!foundPh) { const pco2_37 = state.sampleType === 'vbg' ? Math.max(10, state.pco2 - 4.0) : state.pco2; const solvedPh = calcPH37fromHCO3(hVal, pco2_37); state.ph = Number((state.sampleType === 'vbg' ? solvedPh - 0.03 : solvedPh).toFixed(2)); foundPh = true; } } else { state.meas_hco3 = null; document.getElementById('in-hco3').value = ''; }
+      if (hco3Match) { anyMatch = true; const hVal = parseFloat(hco3Match[1]); state.meas_hco3 = hVal; document.getElementById('in-hco3').value = hVal; if (!foundPh) { const solvedPh = calcPH37fromHCO3(hVal, state.pco2); state.ph = Number(solvedPh.toFixed(2)); foundPh = true; } }
+      if (!anyMatch) { showToast('No recognizable lab values found'); return; }
       if (foundPh && state.mode !== 'lab') setMode('lab');
       state.basePco2ForVe = state.pco2; state.lastEvent = 'Parsed Labs'; syncInputsFromState(); renderAll(); showToast('Parsed lab values');
     });
 
     function setMode(mode) {
       state.mode = mode;
-      const btn = document.getElementById('btn-toggle-autosolve');
-      if (mode === 'sim') {
-        btn.textContent = 'Auto-Solve: ON';
-        btn.className = 'px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 hover:bg-amber-500/30';
-      } else {
-        btn.textContent = 'Measured pH (Lab)';
-        btn.className = 'px-2 py-0.5 text-[10px] font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/35 hover:bg-sky-500/30';
+      const simBtn = document.getElementById('btn-mode-sim'), labBtn = document.getElementById('btn-mode-lab');
+      if (simBtn && labBtn) {
+        simBtn.className = mode === 'sim' ? 'px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500 text-slate-950' : 'px-2 py-0.5 text-[10px] font-bold rounded text-slate-400 hover:text-white';
+        labBtn.className = mode === 'lab' ? 'px-2 py-0.5 text-[10px] font-bold rounded bg-sky-500 text-slate-950' : 'px-2 py-0.5 text-[10px] font-bold rounded text-slate-400 hover:text-white';
       }
       renderAll();
     }
-    document.getElementById('btn-toggle-autosolve').addEventListener('click', () => {
-      if (state.mode === 'sim') { state.ph = Number(computeAll().ph.toFixed(2)); setMode('lab'); }
-      else setMode('sim');
+    document.getElementById('btn-mode-sim').addEventListener('click', () => {
+      if (state.mode !== 'sim') {
+        state.uma = Number(computeAll().sig.toFixed(1));
+        if (state.sampleType === 'vbg') { state.pco2 = Math.max(10, state.pco2 - 4); state.basePco2ForVe = state.pco2; }
+        syncInputsFromState(); setMode('sim');
+      }
+    });
+    document.getElementById('btn-mode-lab').addEventListener('click', () => {
+      if (state.mode !== 'lab') {
+        const curPh = computeAll().ph;
+        if (state.sampleType === 'vbg') { state.ph = Number((curPh - 0.03).toFixed(2)); state.pco2 = Math.min(180, state.pco2 + 4); state.basePco2ForVe = state.pco2; }
+        else state.ph = Number(curPh.toFixed(2));
+        syncInputsFromState(); setMode('lab');
+      }
     });
 
     function applySampleTypeUI() {
@@ -1529,6 +1859,7 @@
       state.viz = target;
       document.querySelectorAll('.viz-tab').forEach(b => {
         const active = b.dataset.viz === target;
+        if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', active ? 'true' : 'false');
         if (b.classList.contains('nav-item')) b.classList.toggle('nav-item-active', active);
         else { b.classList.toggle('tab-active', active); b.classList.toggle('tab-inactive', !active); }
       });
@@ -1538,30 +1869,27 @@
       if (target === 'sensitivity' && chartSensitivity) chartSensitivity.resize();
       if (target === 'serial' && chartSerial) chartSerial.resize();
       if (target === 'nomogram') drawClassicNomogram(computeAll());
-      const vc = document.getElementById('viz-card'); if (vc) vc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      
     }
     document.querySelectorAll('.viz-tab').forEach(btn => btn.addEventListener('click', () => switchViz(btn.dataset.viz)));
 
-    const PRESETS = {
-      normal: { ...NORMAL },
-      sepsis_aki: { ...NORMAL, pco2: 36, pao2: 72, fio2: 50, temp: 38.5, hb: 9.5, na: 136, k: 5.3, ca: 1.9, mg: 1.4, cl: 104, lac: 5.4, uma: 7.5, alb_gdl: 1.7, phos_mgdl: 6.2, bun: 58, glu: 185, osm_meas: 302, ph: 7.26 },
-      dka_saline: { ...NORMAL, pco2: 24, pao2: 105, fio2: 28, temp: 36.5, hb: 13.5, na: 134, k: 4.9, cl: 108, lac: 2.0, uma: 11.5, alb_gdl: 3.6, phos_mgdl: 4.8, glu: 480, bun: 34, osm_meas: 310, ph: 7.14 },
-      toxic_vomit: { ...NORMAL, pco2: 31, pao2: 98, fio2: 21, na: 138, k: 3.3, cl: 85, lac: 2.4, uma: 17.5, alb_gdl: 4.4, phos_mgdl: 3.6, glu: 110, bun: 22, osm_meas: 328, ucl: 14, ph: 7.36 },
-      copd_diuretic: { ...NORMAL, pco2: 68, pao2: 62, fio2: 28, temp: 37.2, hb: 16.5, na: 142, k: 3.1, cl: 88, lac: 1.1, uma: 0.0, alb_gdl: 4.1, phos_mgdl: 3.3, ph: 7.42 },
-      salicylate_hypo: { ...NORMAL, pco2: 20, pao2: 110, fio2: 21, temp: 35.0, na: 139, k: 3.6, cl: 101, lac: 3.1, uma: 9.5, alb_gdl: 4.0, phos_mgdl: 3.5, glu: 85, bun: 18, osm_meas: 294, ph: 7.46 },
-      cirrhosis_hrs: { ...NORMAL, pco2: 29, pao2: 88, fio2: 21, hb: 9.0, na: 129, k: 3.8, cl: 105, lac: 2.6, uma: 3.0, alb_gdl: 1.9, phos_mgdl: 2.8, una: 12, uk: 22, ucl: 58, ph: 7.35 }
-    };
-
+    
     document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => {
-      const p = PRESETS[btn.dataset.preset]; if (!p) return;
+      if (btn.dataset.preset !== 'normal') return;
+      const p = getPopNormals(state.population);
       document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('nav-item-active'));
       btn.classList.add('nav-item-active');
       Object.assign(state, p, { sampleType: 'abg' }); applySampleTypeUI(); state.basePco2ForVe = state.pco2; state.lastEvent = btn.textContent.trim(); syncInputsFromState(); renderAll();
     }));
     document.getElementById('btn-random-case').addEventListener('click', () => {
-      const keys = Object.keys(PRESETS).filter(k => k !== 'normal');
-      Object.assign(state, PRESETS[keys[Math.floor(Math.random() * keys.length)]], { sampleType: 'abg' }); applySampleTypeUI();
-      state.basePco2ForVe = state.pco2; state.lastEvent = 'Quiz Case'; setBlind(true); syncInputsFromState(); renderAll();
+      const caseKeys = Object.keys(v3Cases);
+      const pickedKey = caseKeys[Math.floor(Math.random() * caseKeys.length)];
+      const btn = document.querySelector(`.v3-case[data-case="${pickedKey}"]`);
+      if (btn) btn.click();
+      document.querySelectorAll('.preset-btn, .v3-case').forEach(b => b.classList.remove('nav-item-active'));
+      state.lastEvent = 'Quiz Case';
+      setBlind(true);
+      showToast('Loaded random blind triple-disorder case');
     });
     document.getElementById('btn-pop-normals').addEventListener('click', () => {
       const prev = { ...state };
@@ -1576,7 +1904,7 @@
 
     const numOr = (id, def) => { const v = parseFloat(document.getElementById(id).value); return Number.isFinite(v) ? v : def; };
     function applyFluidVolume(dv, fNa, fCl, fK, fCa, fMg, fAlb, label) {
-      const v0 = Math.max(0.7, 0.20 * state.weight), vt = v0 + dv;
+      const v0 = calcEcfVol(state), vt = v0 + dv;
       state.na = Number(((state.na * v0 + fNa * dv) / vt).toFixed(1)); state.cl = Number(((state.cl * v0 + fCl * dv) / vt).toFixed(1));
       state.k = Number(((state.k * v0 + fK * dv) / vt).toFixed(1));
       state.ca = Number(((state.ca * v0 + fCa * dv) / vt).toFixed(1));
@@ -1587,8 +1915,8 @@
       state.lastEvent = label; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll();
     }
     document.getElementById('btn-fluid-nacl').addEventListener('click', () => applyFluidVolume(2, 154, 154, 0, 0, 0, 0, '+2L 0.9% NaCl'));
-    document.getElementById('btn-fluid-rl').addEventListener('click', () => applyFluidVolume(2, 130, 109, 4, 1.5, 0, 0, '+2L Balanced (post-metab.)'));
-    document.getElementById('btn-fluid-nahco3').addEventListener('click', () => { const v0 = Math.max(0.7, 0.20 * state.weight); state.na = Math.min(175, Math.round(state.na + 100 / v0)); state.lastEvent = '+100 NaHCO3'; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll(); });
+    document.getElementById('btn-fluid-rl').addEventListener('click', () => applyFluidVolume(2, 130, 109, 4, 2.7, 0, 0, '+2L Balanced (post-metab.)'));
+    document.getElementById('btn-fluid-nahco3').addEventListener('click', () => { const v0 = calcEcfVol(state); state.na = Math.min(175, Math.round(state.na + 100 / v0)); state.lastEvent = '+100 NaHCO3'; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll(); });
     document.getElementById('btn-toggle-crrt').addEventListener('click', () => document.getElementById('crrt-panel').classList.toggle('hidden'));
     ['crrt-na', 'crrt-k', 'crrt-hco3'].forEach(id => document.getElementById(id).addEventListener('input', () => {
       const dNa = numOr('crrt-na', 140), dK = numOr('crrt-k', 4.0), dHco3 = numOr('crrt-hco3', 32);
@@ -1598,7 +1926,7 @@
       const dose = parseFloat(document.getElementById('crrt-dose').value) || 25, hrs = parseFloat(document.getElementById('crrt-hrs').value) || 12;
       const dNa = numOr('crrt-na', 140), dK = numOr('crrt-k', 4.0), dHco3 = numOr('crrt-hco3', 32);
       const dCl = numOr('crrt-cl', Math.round(dNa + dK - dHco3));
-      const vEcf = Math.max(5.0, 0.20 * state.weight), f = 1 - Math.exp(-(dose * state.weight * hrs / 1000.0) / vEcf);
+      const vEcf = calcEcfVol(state), f = 1 - Math.exp(-(dose * state.weight * hrs / 1000.0) / vEcf);
       state.na = Math.round(state.na + f * (dNa - state.na)); state.k = Number((state.k + f * (dK - state.k)).toFixed(1)); state.cl = Math.round(state.cl + f * (dCl - state.cl));
       state.uma = Number((state.uma * (1 - f * 0.85)).toFixed(1)); state.lac = Number((state.lac + f * (1.2 - state.lac) * 0.7).toFixed(1)); state.phos_mgdl = Number((state.phos_mgdl + f * (3.4 - state.phos_mgdl) * 0.65).toFixed(1));
       state.lastEvent = `CRRT ${hrs}h`; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll(); showToast(`Simulated ${hrs}h CRRT`);
@@ -1606,7 +1934,7 @@
     document.getElementById('btn-int-loop').addEventListener('click', () => { state.cl = Math.max(75, state.cl - 8); state.k = Number(Math.max(2.2, state.k - 0.5).toFixed(1)); state.alb_gdl = Number(Math.min(6.0, state.alb_gdl + 0.3).toFixed(1)); state.lastEvent = 'Loop Diuretic'; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll(); showToast('Simulated Loop Diuretic'); });
     document.getElementById('btn-int-acetaz').addEventListener('click', () => { state.cl = Math.min(135, state.cl + 6); state.na = Math.max(120, state.na - 2); state.lastEvent = 'Acetazolamide'; if (state.mode !== 'sim') setMode('sim'); syncInputsFromState(); renderAll(); showToast('Simulated Acetazolamide'); });
     document.getElementById('btn-toggle-mixer').addEventListener('click', () => document.getElementById('custom-mixer-panel').classList.toggle('hidden'));
-    const FLUID_RECIPES = { nacl: { na: 154, cl: 154, k: 0, ca: 0, mg: 0, alb: 0 }, rl: { na: 130, cl: 109, k: 4, ca: 1.5, mg: 0, alb: 0 }, plasmalyte: { na: 140, cl: 98, k: 5, ca: 0, mg: 3, alb: 0 }, alb5: { na: 145, cl: 145, k: 0, ca: 0, mg: 0, alb: 5.0 }, nahco3: { na: 150, cl: 0, k: 0, ca: 0, mg: 0, alb: 0 } };
+    const FLUID_RECIPES = { nacl: { na: 154, cl: 154, k: 0, ca: 0, mg: 0, alb: 0 }, rl: { na: 130, cl: 109, k: 4, ca: 2.7, mg: 0, alb: 0 }, plasmalyte: { na: 140, cl: 98, k: 5, ca: 0, mg: 3, alb: 0 }, alb5: { na: 145, cl: 145, k: 0, ca: 0, mg: 0, alb: 5.0 }, nahco3: { na: 150, cl: 0, k: 0, ca: 0, mg: 0, alb: 0 } };
     ['mix-na', 'mix-cl', 'mix-k', 'mix-alb'].forEach(id => document.getElementById(id).addEventListener('input', () => { document.getElementById('mix-preset').value = 'custom'; }));
     document.getElementById('mix-preset').addEventListener('change', e => { const r = FLUID_RECIPES[e.target.value]; if (!r) return; document.getElementById('mix-na').value = r.na; document.getElementById('mix-cl').value = r.cl; document.getElementById('mix-k').value = r.k; document.getElementById('mix-alb').value = r.alb; });
     document.getElementById('btn-apply-infusion').addEventListener('click', () => { const dv = parseFloat(document.getElementById('mix-vol').value) || 1.0; const preset = FLUID_RECIPES[document.getElementById('mix-preset').value]; const fCa = preset ? preset.ca : 0, fMg = preset ? preset.mg : 0; applyFluidVolume(dv, parseFloat(document.getElementById('mix-na').value) || 0, parseFloat(document.getElementById('mix-cl').value) || 0, parseFloat(document.getElementById('mix-k').value) || 0, fCa, fMg, parseFloat(document.getElementById('mix-alb').value) || 0, `+${dv.toFixed(1)}L Custom`); showToast(`Applied ${dv.toFixed(2)} L`); });
@@ -1615,33 +1943,65 @@
     document.getElementById('btn-save-snapshot').addEventListener('click', () => { const d = computeAll(); const snapType = state.mode === 'lab' ? 'Measured' : 'Simulated'; state.snapshots.push({ time: new Date().toTimeString().slice(0, 8), event: `${snapType}: ${state.lastEvent}`, ph: d.ph, pco2: d.effPco2, hco3: d.hco3, sbe: d.sbe, na: state.na, cl: state.cl, sida: d.sida, sig: d.sig, lac: state.lac }); renderSnapshots(); showToast(`Saved Snapshot #${state.snapshots.length}`); });
     document.getElementById('btn-clear-snapshots').addEventListener('click', () => { state.snapshots = []; renderSnapshots(); });
 
-    function copyText(text) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('Consult note copied')).catch(() => fallbackCopy(text)); else fallbackCopy(text); }
-    function fallbackCopy(text) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Consult note copied'); } catch (e) {} document.body.removeChild(ta); }
+    function copyText(text, msg = 'Consult note copied') { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg)); else fallbackCopy(text, msg); }
+    function fallbackCopy(text, msg = 'Consult note copied') { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast(msg); } catch (e) {} document.body.removeChild(ta); }
     document.getElementById('btn-share-link').addEventListener('click', () => {
+      if (state.blind) { showToast('Reveal quiz answer before sharing'); return; }
       try {
         const payload = btoa(unescape(encodeURIComponent(JSON.stringify(pickPersistState({ ...state, snapshots: state.snapshots.slice(-10) })))));
         location.hash = '#s=' + payload;
-        copyText(location.href);
-        showToast('Shareable URL copied');
+        copyText(location.href, 'Shareable URL copied');
       } catch (e) { showToast('Could not encode share URL'); }
     });
-    document.getElementById('btn-copy-note').addEventListener('click', () => { const d = computeAll(), hh = interpretHH(d), st = interpretStewart(d); copyText([`ACID-BASE SUMMARY (${d.pop.label}, ${state.sampleType.toUpperCase()})`, `pH ${d.ph.toFixed(2)} | PaCO2 ${d.effPco2.toFixed(1)} | HCO3 ${d.hco3.toFixed(1)} | SBE ${d.sbe.toFixed(1)}`, `HH: ${hh.title} — ${hh.detail}`, `Steward: SIDa ${d.sida.toFixed(1)} | SIDe ${d.side.toFixed(1)} | SIG ${d.sig.toFixed(1)}`, `Drivers: ${st.title} — ${st.detail}`].join('\n')); });
-    document.getElementById('btn-export-csv').addEventListener('click', () => { const d = computeAll(), hh = interpretHH(d), st = interpretStewart(d), rows = [['Section','Param','Value'],['ABG','Population',d.pop.label],['ABG','Sample',state.sampleType.toUpperCase()],['ABG','pH_37',d.ph.toFixed(2)],['ABG','pH_Temp',d.phT.toFixed(2)],['ABG','PaCO2_37',d.effPco2.toFixed(1)],['ABG','HCO3_HH',d.hco3.toFixed(1)],['ABG','SBE',d.sbe.toFixed(1)],['ABG','SBE_Residual',d.sbeResidual.toFixed(2)],['Steward','SIDi',d.sidi.toFixed(1)],['Steward','Partial_SIDa',d.sida.toFixed(1)],['Steward','SIDe',d.side.toFixed(1)],['Steward','Atot',d.atot.toFixed(1)],['Steward','SIG',d.sig.toFixed(1)],['Trad','AG_corr',d.agCorr.toFixed(1)],['Trad','Delta_Delta',d.deltaDeltaText],['Interp','HH',hh.title],['Interp','Steward',st.title],...state.snapshots.map((sn,i)=>['Snapshot_'+(i+1),sn.event,`${sn.time} pH=${sn.ph.toFixed(2)} PaCO2=${sn.pco2.toFixed(0)} HCO3=${sn.hco3.toFixed(1)} SIDa=${sn.sida.toFixed(1)} SIG=${sn.sig.toFixed(1)}`])]; const blob = new Blob([rows.map(r => r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'steward_hh_acid_base.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('Exported full CSV'); });
-    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    document.getElementById('btn-copy-note').addEventListener('click', () => {
+      if (state.blind) { showToast('Reveal quiz answer before copying note'); return; }
+      const d = computeAll(), hh = interpretHH(d), st = interpretStewart(d), aud = auditSampleValidity(d);
+      copyText([`ACID-BASE SUMMARY (${d.pop.label}, ${state.sampleType.toUpperCase()})`, `Validity: ${aud.summaryText}`, `pH ${d.ph.toFixed(2)} | PaCO2 ${d.effPco2.toFixed(1)} | HCO3 ${d.hco3.toFixed(1)} | SBE ${d.sbe.toFixed(1)}`, `HH: ${hh.title} — ${hh.detail}`, `Stewart: SIDa ${d.sida.toFixed(1)} | SIDe ${d.side.toFixed(1)} | SIG ${d.sig.toFixed(1)}`, `Drivers: ${st.title} — ${st.detail}`].join('\n'), 'Consult note copied');
+    });
+    document.getElementById('btn-export-csv').addEventListener('click', () => { const d = computeAll(), hh = interpretHH(d), st = interpretStewart(d), rows = [['Section','Param','Value'],['ABG','Population',d.pop.label],['ABG','Sample',state.sampleType.toUpperCase()],['ABG','pH_37',d.ph.toFixed(2)],['ABG','pH_Temp',d.phT.toFixed(2)],['ABG','PaCO2_37',d.effPco2.toFixed(1)],['ABG','HCO3_HH',d.hco3.toFixed(1)],['ABG','SBE',d.sbe.toFixed(1)],['ABG','SBE_Residual',d.sbeResidual.toFixed(2)],['Stewart','SIDi',d.sidi.toFixed(1)],['Stewart','Partial_SIDa',d.sida.toFixed(1)],['Stewart','SIDe',d.side.toFixed(1)],['Stewart','Atot',d.atot.toFixed(1)],['Stewart','SIG',d.sig.toFixed(1)],['Trad','AG_corr',d.agCorr.toFixed(1)],['Trad','Delta_Delta',d.deltaDeltaText],['Interp','HH',hh.title],['Interp','Stewart',st.title],...state.snapshots.map((sn,i)=>['Snapshot_'+(i+1),sn.event,`${sn.time} pH=${sn.ph.toFixed(2)} PaCO2=${sn.pco2.toFixed(0)} HCO3=${sn.hco3.toFixed(1)} SIDa=${sn.sida.toFixed(1)} SIG=${sn.sig.toFixed(1)}`])]; const blob = new Blob([rows.map(r => r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'stewart_hh_acid_base.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('Exported full CSV'); });
+    document.getElementById('btn-print').addEventListener('click', () => {
+      const prevNomo = state.nomoTheme;
+      const setPrintTheme = (light) => {
+        state.nomoTheme = light ? 'light' : prevNomo;
+        const wrap = document.getElementById('nomo-wrap');
+        if (wrap) {
+          wrap.classList.toggle('bg-white', state.nomoTheme === 'light');
+          wrap.classList.toggle('bg-[#0d1016]', state.nomoTheme === 'dark');
+        }
+        if (typeof Chart !== 'undefined') {
+          Chart.defaults.color = light ? '#0f172a' : '#94a3b8';
+          Chart.defaults.borderColor = light ? '#cbd5e1' : '#232834';
+          [chartComponents, chartGamblegram, chartSensitivity, chartSerial].forEach(ch => { if (ch) ch.update(); });
+        }
+        drawClassicNomogram(computeAll());
+      };
+      setPrintTheme(true);
+      window.addEventListener('afterprint', () => setPrintTheme(false), { once: true });
+      window.print();
+    });
 
     // V3 Blocks
     const v3Extra = { uhco3: null, ucr: null, scr: null, tca: null, naFactor: 1.6, activeCase: null };
     const v3Cases = {
-      t1: { label: 'Sepsis + AKI + Hypoalbuminemia (Mixed)', pop: 'adult', values: { pco2: 24, na: 136, k: 5.3, cl: 106, lac: 5.4, alb_gdl: 1.7, phos_mgdl: 6.2, ph: 7.31 }, stem: '64M with urosepsis & AKI: pH 7.31, PaCO₂ 24, Na 136, K 5.3, Cl 106, Lac 5.4, Alb 1.7 g/dL, Phos 6.2 mg/dL. The uncorrected AG looks only modestly raised. What is it hiding?', answer: 'Metabolic acidosis with a masked anion gap: (1) High-SIG / lactic / hyperphosphatemic acidosis (SIG ≈ 9, Lac −4.2, Phos −1.6) with relative hyperchloremia (Cl_corr ≈ 109, −5.1). (2) Hypoalbuminemic alkalosis (+7.0 mEq/L) hides it: AG 18 becomes AG_corr 24. (3) HCO₃⁻ ≈ 12 gives a Winter’s PaCO₂ of 24–28, so PaCO₂ 24 is appropriate compensation at the lower edge, not a separate respiratory alkalosis (a lower value would be).' },
-      t2: { label: 'DKA + Vomiting + COPD (Triple)', pop: 'adult', values: { pco2: 52, na: 134, k: 3.4, cl: 86, lac: 2.1, alb_gdl: 4.3, ph: 7.36, glu: 510, osm_meas: 312 }, stem: '58F with COPD & T1DM presents with 3 days of intractable vomiting and missed insulin: pH 7.36, PaCO₂ 52, Na 134, Cl 86, K 3.4, Lac 2.1, Alb 4.3, Glu 510. Why is pH 7.36?', answer: 'Three opposing processes: (1) Chronic respiratory acidosis from COPD (PaCO₂ 52; expected HCO₃⁻ ≈ 29, observed 29). (2) Ketoacidosis / high-SIG acidosis (AG_corr ≈ 18, SIG ≈ 6). (3) Hypochloremic metabolic alkalosis from vomiting (Cl_corr ≈ 90, +14 mEq/L). HCO₃⁻ is not low despite the raised AG, so Δ/Δ cannot be calculated (the app shows N/A), which itself points to a concurrent metabolic alkalosis. The acidifying and alkalinizing effects offset, giving a deceptively near-normal pH.' },
-      t3: { label: 'Salicylate + Vomiting + Pulmonary Edema', pop: 'adult', values: { pco2: 21, na: 139, k: 3.2, cl: 91, lac: 3.4, alb_gdl: 4.1, ph: 7.47, pao2: 64, fio2: 40 }, stem: '29F after intentional aspirin overdose with recurrent emesis and crackles: pH 7.47, PaCO₂ 21, Na 139, Cl 91, Lac 3.4, Alb 4.1, PaO₂ 64 on 40% O₂. Deconstruct.', answer: 'Three processes: (1) Primary respiratory alkalosis (central stimulation by salicylate): PaCO₂ 21 is below Winter’s 29–33 for HCO₃⁻ ≈ 15. (2) Large high-SIG acidosis (AG 33, SIG ≈ 18; lactate explains only −2.2). (3) Hypochloremic alkalosis from vomiting (Cl_corr ≈ 92, +12 mEq/L; Δ/Δ 2.2). The P/F ratio of 160 points to salicylate-associated non-cardiogenic pulmonary edema.' },
-      t4: { label: 'Ethylene Glycol + EtOH Ketoacidosis + Vomiting', pop: 'adult', values: { pco2: 28, na: 138, k: 3.5, cl: 88, lac: 2.6, alb_gdl: 4.2, ph: 7.34, etoh: 92, glu: 88, bun: 16, osm_meas: 342 }, stem: '44M found with emesis: pH 7.34, PaCO₂ 28, Na 138, Cl 88, Lac 2.6, EtOH 92, Meas Osm 342 mOsm/kg. Explain the osmolal gap and acid-base state.', answer: 'Toxic-alcohol picture: (1) Severe high-SIG acidosis (AG 35, SIG ≈ 22) with an osmolal gap of ≈ 35 even after the EtOH/4.6 correction (≈ 20 mOsm), which suggests ethylene glycol or methanol; alcoholic ketoacidosis may coexist. (2) Hypochloremic alkalosis from vomiting (Cl_corr ≈ 89, +15 mEq/L) holds the pH near 7.34. (3) PaCO₂ 28 sits at the lower limit of Winter’s 28–32, so respiratory compensation is appropriate to marginally excessive. Treat on the gap and clinical suspicion; do not wait for confirmatory levels.' },
-      t5: { label: 'Cirrhosis + SBP + Furosemide + Encephalopathy', pop: 'adult', values: { pco2: 26, na: 128, k: 3.1, cl: 87, lac: 4.9, alb_gdl: 1.6, ph: 7.48, osm_meas: 268 }, stem: '55M with Child-Pugh C cirrhosis on furosemide, now febrile with ascites: pH 7.48, PaCO₂ 26, Na 128, K 3.1, Cl 87, Lac 4.9, Alb 1.6. Identify all drivers.', answer: 'Three processes: (1) Primary respiratory alkalosis (PaCO₂ 26; HCO₃⁻ 19 fits chronic compensation) from cirrhosis/sepsis-driven hyperventilation. (2) Metabolic alkalosis from hypoalbuminemia (+7.3 mEq/L) and diuretic-related hypochloremia (Cl_corr ≈ 95, +8.8). (3) A hidden high-SIG / lactic acidosis (SIG ≈ 13, Lac −3.7, dilutional hyponatremia −3.0): AG 22 becomes AG_corr 28, and Δ/Δ is 3.0.' },
-      t6: { label: '0.9% NaCl Resuscitation in Septic Shock + AKI', pop: 'adult', values: { pco2: 33, na: 141, k: 5.0, cl: 117, lac: 4.2, alb_gdl: 1.9, phos_mgdl: 5.6, ph: 7.22 }, stem: '70F after 4L 0.9% NaCl for septic shock: pH 7.22, PaCO₂ 33, Na 141, Cl 117, Lac 4.2, Alb 1.9, Phos 5.6. Why is SBE −13 despite a modest AG?', answer: 'Mixed acidosis with masking: (1) Iatrogenic hyperchloremic acidosis is the largest term (Cl_corr ≈ 116, −12 mEq/L; Δ/Δ 0.35). (2) Lactate (−3.0), phosphate (−1.3) and a small SIG (≈ 3) add further acidosis. (3) Hypoalbuminemic alkalosis (+6.4) hides it: AG 11 looks nearly normal but AG_corr is 16. PaCO₂ 33 is slightly above Winter’s 26–30, so compensation may be starting to fail.' },
-      t7: { label: 'COPD Exacerbation + Loop Diuretic + Cardiogenic Shock', pop: 'adult', values: { pco2: 64, na: 140, k: 3.2, cl: 91, lac: 6.2, alb_gdl: 4.0, ph: 7.27 }, stem: '72M with COPD on high-dose IV furosemide develops acute MI/shock: pH 7.27, PaCO₂ 64, Na 140, Cl 91, Lac 6.2, Alb 4.0. Reconcile HCO₃⁻ and Stewart.', answer: 'Three processes: (1) Acute-on-chronic respiratory acidosis (PaCO₂ 64; HCO₃⁻ 29 lies between the acute ≈ 27 and chronic ≈ 33 expectations). (2) Hypochloremic alkalosis from the loop diuretic (Cl_corr 91, +13 mEq/L). (3) Lactic acidosis from shock (−5.0 mEq/L). The lactate offsets the Cl⁻ effect, so SBE is only about +2.5; Stewart separates the two.' },
-      t8: { label: 'Severe Preeclampsia + MgSO₄ + Hyperventilation', pop: 'pregnancy', values: { pco2: 24, na: 136, k: 4.1, cl: 105, lac: 3.2, ca: 2.0, mg: 4.2, alb_gdl: 2.1, ph: 7.45 }, stem: '31F at 34 wks gestation on IV MgSO₄: pH 7.45, PaCO₂ 24, Na 136, Cl 105, Lac 3.2, iMg²⁺ 4.2 mEq/L, Alb 2.1. Use the pregnancy reference ranges.', answer: 'Pregnancy references (PaCO₂ ≈ 30, albumin ≈ 3.3, Cl ≈ 106): (1) Respiratory alkalosis beyond physiologic pregnancy: PaCO₂ 24, below Winter’s 31–35 for HCO₃⁻ ≈ 16.5 (SBE −6.7 against a pregnancy baseline of about −3.6). (2) Metabolic acidosis: lactate (−2.0) and a raised SIG (≈ 9); chloride sits at the pregnancy reference (Cl_corr ≈ 106, effect ≈ 0). Caution: part of the SIG reflects the Mg²⁺ load (+2.5 mEq/L divalent-cation effect) being counted as an unbalanced strong cation. (3) Hypoalbuminemic alkalosis (+3.4).' },
-      t9: { label: 'Post-Cardiac Arrest + 33°C Hypothermia + Hyperphosphatemia', pop: 'adult', values: { pco2: 48, na: 139, k: 5.6, cl: 97, lac: 9.5, alb_gdl: 3.2, phos_mgdl: 8.8, temp: 33.0, ph: 7.18 }, stem: '61M post-ROSC at 33.0°C: pH(37°C) 7.18, PaCO₂(37°C) 48, Na 139, Cl 97, Lac 9.5, Phos 8.8, Alb 3.2. Compare the 37°C and 33°C values.', answer: 'Three processes: (1) Respiratory acidosis (PaCO₂ 48 vs Winter’s 33–37). (2) Severe lactic (−8.3), hyperphosphatemic (−3.2) and high-SIG (≈ 7) metabolic acidosis (typical post-arrest pattern). (3) Mild hypochloremic (+6.3) and hypoalbuminemic (+2.8) alkalinizing effects. Temperature-corrected, pH_T is about 7.24 and PaCO₂_T about 40 mmHg; the 37°C values are what the HH and SBE equations here use.' },
-      t10: { label: 'Diabetic Nephropathy (Type 4 RTA) + Diarrhea + Vomiting', pop: 'adult', values: { pco2: 33, na: 135, k: 5.7, cl: 108, lac: 1.4, alb_gdl: 3.4, ph: 7.29, una: 38, uk: 18, ucl: 40, uph: 5.2 }, stem: '67M with CKD4 (suspected Type 4 RTA), viral gastroenteritis, and vomiting: pH 7.29, PaCO₂ 33, Na 135, K 5.7, Cl 108, Alb 3.4, U-Na 38, U-K 18, U-Cl 40, U-pH 5.2.', answer: 'Predominantly non-gap acidosis: (1) Hyperkalemic hyperchloremic acidosis (Cl_corr ≈ 112, −8.0 mEq/L) with a positive UAG (+16), U-pH 5.2 and K 5.7, which fits Type 4 RTA on CKD. (2) Diarrheal HCO₃⁻ loss can add to it, but a positive UAG argues for a renal component. (3) Vomiting would add hypochloremic alkalosis; the corrected Cl⁻ shows little or none. Mild hypoalbuminemic alkalosis (+2.2) and a small SIG (≈ 4, CKD). PaCO₂ 33 matches Winter’s 30–34.' }
+      t1: { label: 'Sepsis + AKI + Hypoalbuminemia (Mixed)', expected: {"hco3": 11.9, "sig": 9.2, "agCorr": 23.8}, pop: 'adult', values: { pco2: 24, na: 136, k: 5.3, cl: 106, lac: 5.4, alb_gdl: 1.7, phos_mgdl: 6.2, ph: 7.31 }, stem: '64M with urosepsis & AKI: pH 7.31, PaCO₂ 24, Na 136, K 5.3, Cl 106, Lac 5.4, Alb 1.7 g/dL, Phos 6.2 mg/dL. The uncorrected AG looks only modestly raised. What is it hiding?', answer: 'Metabolic acidosis with a masked anion gap: (1) High-SIG / lactic / hyperphosphatemic acidosis (SIG ≈ 9, Lac −4.2, Phos −1.6) with relative hyperchloremia (Cl_corr ≈ 109, −5.1). (2) Hypoalbuminemic alkalosis (+7.0 mEq/L) hides it: AG 18 becomes AG_corr 24. (3) HCO₃⁻ ≈ 12 gives a Winter’s PaCO₂ of 24–28, so PaCO₂ 24 is appropriate compensation at the lower edge, not a separate respiratory alkalosis (a lower value would be).' },
+      t2: { label: 'DKA + Vomiting + COPD (Triple)', expected: {"hco3": 29, "sig": 5.9, "agCorr": 18.2}, pop: 'adult', values: { pco2: 52, pao2: 70, na: 134, k: 3.4, cl: 86, lac: 2.1, alb_gdl: 4.3, ph: 7.36, glu: 510, osm_meas: 312 }, stem: '58F with COPD & T1DM presents with 3 days of intractable vomiting and missed insulin: pH 7.36, PaCO₂ 52, Na 134, Cl 86, K 3.4, Lac 2.1, Alb 4.3, Glu 510. Why is pH 7.36?', answer: 'Three opposing processes: (1) Chronic respiratory acidosis from COPD (PaCO₂ 52; expected HCO₃⁻ ≈ 29, observed 29). (2) Presumed ketoacidosis / high-SIG acidosis (AG_corr ≈ 18, SIG ≈ 6; confirm ketonemia with serum β-hydroxybutyrate). (3) Hypochloremic metabolic alkalosis from vomiting (Cl_corr ≈ 90, +14 mEq/L). HCO₃⁻ is not low despite the raised AG, so Δ/Δ cannot be calculated (the app shows N/A), which itself points to a concurrent metabolic alkalosis. The acidifying and alkalinizing effects offset, giving a deceptively near-normal pH.' },
+      t3: { label: 'Salicylate + Vomiting + Pulmonary Edema', expected: {"hco3": 15.1, "sig": 18.3, "agCorr": 32.6}, pop: 'adult', values: { pco2: 21, na: 139, k: 3.2, cl: 91, lac: 3.4, alb_gdl: 4.1, ph: 7.47, pao2: 64, fio2: 40 }, stem: '29F after intentional aspirin overdose with recurrent emesis and crackles: pH 7.47, PaCO₂ 21, Na 139, Cl 91, Lac 3.4, Alb 4.1, PaO₂ 64 on 40% O₂. Deconstruct.', answer: 'Three processes: (1) Primary respiratory alkalosis (central stimulation by salicylate): PaCO₂ 21 is below Winter’s 29–33 for HCO₃⁻ ≈ 15. (2) Large high-SIG acidosis (AG 33, SIG ≈ 18; lactate explains only −2.2). (3) Hypochloremic alkalosis from vomiting (Cl_corr ≈ 92, +12 mEq/L; Δ/Δ 2.2). The P/F ratio of 160 points to salicylate-associated non-cardiogenic pulmonary edema.' },
+      t4: { label: 'Ethylene Glycol + EtOH Ketoacidosis + Vomiting', expected: {"hco3": 14.9, "sig": 22, "agCorr": 34.6}, pop: 'adult', values: { pco2: 28, na: 138, k: 3.5, cl: 88, lac: 2.6, alb_gdl: 4.2, ph: 7.34, etoh: 92, glu: 88, bun: 16, osm_meas: 342 }, stem: '44M found with emesis: pH 7.34, PaCO₂ 28, Na 138, Cl 88, Lac 2.6, EtOH 92, Meas Osm 342 mOsm/kg. Explain the osmolal gap and acid-base state.', answer: 'Toxic-alcohol picture: (1) Severe high-SIG acidosis (AG 35, SIG ≈ 22) with an osmolal gap of ≈ 35 even after the EtOH/4.6 correction (≈ 20 mOsm), which suggests ethylene glycol or methanol; alcoholic ketoacidosis may coexist. (2) Hypochloremic alkalosis from vomiting (Cl_corr ≈ 89, +15 mEq/L) holds the pH near 7.34. (3) PaCO₂ 28 sits at the lower limit of Winter’s 28–32, so respiratory compensation is appropriate to marginally excessive. Treat on the gap and clinical suspicion; do not wait for confirmatory levels.' },
+      t5: { label: 'Cirrhosis + SBP + Furosemide + Encephalopathy', expected: {"hco3": 19.1, "sig": 12.8, "agCorr": 27.9}, pop: 'adult', values: { pco2: 26, na: 128, k: 3.1, cl: 87, lac: 4.9, alb_gdl: 1.6, ph: 7.48, osm_meas: 268 }, stem: '55M with Child-Pugh C cirrhosis on furosemide, now febrile with ascites: pH 7.48, PaCO₂ 26, Na 128, K 3.1, Cl 87, Lac 4.9, Alb 1.6. Identify all drivers.', answer: 'Three processes: (1) Primary respiratory alkalosis (PaCO₂ 26; HCO₃⁻ 19 fits chronic compensation) from cirrhosis/sepsis-driven hyperventilation. (2) Metabolic alkalosis from hypoalbuminemia (+7.3 mEq/L) and diuretic-related hypochloremia (Cl_corr ≈ 95, +8.8). (3) A hidden high-SIG / lactic acidosis (SIG ≈ 13, Lac −3.7, dilutional hyponatremia −3.0): AG 22 becomes AG_corr 28, and Δ/Δ is 3.0.' },
+      t6: { label: '0.9% NaCl Resuscitation in Septic Shock + AKI', expected: {"hco3": 13.4, "sig": 2.8, "agCorr": 15.9}, pop: 'adult', values: { pco2: 33, na: 141, k: 5.0, cl: 117, lac: 4.2, alb_gdl: 1.9, phos_mgdl: 5.6, ph: 7.22 }, stem: '70F after 4L 0.9% NaCl for septic shock: pH 7.22, PaCO₂ 33, Na 141, Cl 117, Lac 4.2, Alb 1.9, Phos 5.6. Why is SBE −13 despite a modest AG?', answer: 'Mixed acidosis with masking: (1) Iatrogenic hyperchloremic acidosis is the largest term (Cl_corr ≈ 116, −12 mEq/L; Δ/Δ 0.35). (2) Lactate (−3.0), phosphate (−1.3) and a small SIG (≈ 3) add further acidosis. (3) Hypoalbuminemic alkalosis (+6.4) hides it: AG 11 looks nearly normal but AG_corr is 16. PaCO₂ 33 is slightly above Winter’s 26–30, so compensation may be starting to fail.' },
+      t7: { label: 'COPD Exacerbation + Loop Diuretic + Cardiogenic Shock', expected: {"hco3": 29.1, "sig": 3.9, "agCorr": 19.9}, pop: 'adult', values: { pco2: 64, pao2: 62, fio2: 28, na: 140, k: 3.2, cl: 91, lac: 6.2, alb_gdl: 4.0, ph: 7.27 }, stem: '72M with COPD on high-dose IV furosemide develops acute MI/shock: pH 7.27, PaCO₂ 64, Na 140, Cl 91, Lac 6.2, Alb 4.0. Reconcile HCO₃⁻ and Stewart.', answer: 'Three processes: (1) Acute-on-chronic respiratory acidosis (PaCO₂ 64; HCO₃⁻ 29 lies between the acute ≈ 27 and chronic ≈ 33 expectations). (2) Hypochloremic alkalosis from the loop diuretic (Cl_corr 91, +13 mEq/L). (3) Lactic acidosis from shock (−5.0 mEq/L). The lactate offsets the Cl⁻ effect, so SBE is only about +2.5; Stewart separates the two.' },
+      t8: { label: 'Severe Preeclampsia + MgSO₄ + Hyperventilation', expected: {"hco3": 16.5, "sig": 7.5, "agCorr": 19.3}, pop: 'pregnancy', values: { pco2: 24, na: 136, k: 4.1, cl: 105, lac: 3.2, ca: 2.0, mg: 4.2, alb_gdl: 2.1, ph: 7.45 }, stem: '31F at 34 wks gestation on IV MgSO₄: pH 7.45, PaCO₂ 24, Na 136, Cl 105, Lac 3.2, iMg²⁺ 4.2 mEq/L, Alb 2.1. Use the pregnancy reference ranges.', answer: 'Pregnancy references (PaCO₂ ≈ 30, albumin ≈ 3.3, Cl ≈ 106): (1) Respiratory alkalosis beyond physiologic pregnancy: PaCO₂ 24, below Winter’s 31–35 for HCO₃⁻ ≈ 16.5 (SBE −6.7 against a pregnancy baseline of about −3.6). (2) Metabolic acidosis: lactate (−2.0) and a raised SIG (≈ 7.5); chloride sits at the pregnancy reference (Cl_corr ≈ 106, effect ≈ 0). Caution: part of the SIG reflects the Mg²⁺ load (+2.5 mEq/L divalent-cation effect) being counted as an unbalanced strong cation. (3) Hypoalbuminemic alkalosis (+3.4).' },
+      t9: { label: 'Post-Cardiac Arrest + 33°C Hypothermia + Hyperphosphatemia', expected: {"hco3": 17.7, "sig": 6.8, "agCorr": 26.3}, pop: 'adult', values: { pco2: 48, pao2: 88, fio2: 40, na: 139, k: 5.6, cl: 97, lac: 9.5, alb_gdl: 3.2, phos_mgdl: 8.8, temp: 33.0, ph: 7.18 }, stem: '61M post-ROSC at 33.0°C: pH(37°C) 7.18, PaCO₂(37°C) 48, Na 139, Cl 97, Lac 9.5, Phos 8.8, Alb 3.2. Compare the 37°C and 33°C values.', answer: 'Three processes: (1) Respiratory acidosis (PaCO₂ 48 vs Winter’s 33–37). (2) Severe lactic (−8.3), hyperphosphatemic (−3.2) and high-SIG (≈ 7) metabolic acidosis (typical post-arrest pattern). (3) Mild hypochloremic (+6.3) and hypoalbuminemic (+2.8) alkalinizing effects. Temperature-corrected, pH_T is about 7.24 and PaCO₂_T about 40 mmHg; the 37°C values are what the HH and SBE equations here use.' },
+      t10: { label: 'Diabetic Nephropathy (Type 4 RTA) + Diarrhea + Vomiting', expected: {"hco3": 15.7, "sig": 4, "agCorr": 12.8}, pop: 'adult', values: { pco2: 33, na: 135, k: 5.7, cl: 108, lac: 1.4, alb_gdl: 3.4, ph: 7.29, una: 38, uk: 18, ucl: 40, uph: 5.2 }, stem: '67M with CKD4 (suspected Type 4 RTA), viral gastroenteritis, and vomiting: pH 7.29, PaCO₂ 33, Na 135, K 5.7, Cl 108, Alb 3.4, U-Na 38, U-K 18, U-Cl 40, U-pH 5.2.', answer: 'Predominantly non-gap acidosis: (1) Hyperkalemic hyperchloremic acidosis (Cl_corr ≈ 112, −8.0 mEq/L) with a positive UAG (+16), U-pH 5.2 and K 5.7, which is compatible with Type 4 RTA on CKD4 (note: CKD4 itself limits UAG reliability). (2) Diarrheal HCO₃⁻ loss can add to it, but a positive UAG argues for a renal component. (3) Vomiting would add hypochloremic alkalosis; the corrected Cl⁻ shows little or none. Mild hypoalbuminemic alkalosis (+2.2) and a small SIG (≈ 4, CKD). PaCO₂ 33 matches Winter’s 30–34.' },
+      t11: { label: 'DKA + 5L 0.9% NaCl Resuscitation + Salicylate Co-Ingestion', expected: {"hco3": 9.8, "sig": 6.9, "agCorr": 18.7}, pop: 'adult', values: { pco2: 16, na: 142, k: 3.9, cl: 114, lac: 1.8, alb_gdl: 3.8, phos_mgdl: 3.8, ph: 7.40, glu: 410, osm_meas: 314 }, stem: '29F with T1DM after intentional overdose and 5 L of 0.9% NaCl resuscitation, tachypneic with tinnitus: pH 7.40, PaCO₂ 16, Na 142, K 3.9, Cl 114, Lac 1.8, Alb 3.8, Glu 410. Why is pH 7.40 despite HCO₃⁻ 9.8 mmol/L?', answer: 'Normal-pH Triple Disorder: (1) Saline-induced hyperchloremic NAGMA (Cl_corr 112.4 → −8.4 mEq/L, narrowing SIDa to 33.8). (2) Ketoacidotic + salicylate high-SIG acidosis (AG_corr 18.7, SIG 6.9 mEq/L; Δ/Δ 0.46). (3) Primary respiratory alkalosis from direct salicylate medullary stimulation: PaCO₂ 16 mmHg is well below Winter’s 21–25 mmHg for HCO₃⁻ 9.8, driving pH back to 7.40.' },
+      t12: { label: 'High-Output Ileostomy + Septic Shock + ARDS Permissive Hypercapnia', expected: {"hco3": 9.8, "sig": 1.9, "agCorr": 18}, pop: 'adult', values: { pco2: 58, na: 136, k: 4.8, cl: 113, lac: 7.2, alb_gdl: 2.1, phos_mgdl: 7.4, ph: 6.84, pao2: 68, fio2: 70 }, stem: '48M with high-output ileostomy diarrhea develops Gram-negative septic shock, AKI, and ARDS on low-tidal-volume ventilation: pH 6.84, PaCO₂ 58, Na 136, K 4.8, Cl 113, Lac 7.2, Alb 2.1, Phos 7.4. Why is uncorrected AG only 13.2?', answer: 'Severe Acidemic Triple Disorder: (1) GI hyperchloremic NAGMA (Cl_corr 116.3 → −12.3 mEq/L; Δ/Δ 0.41). (2) Lactic (−6.0 mEq/L) and hyperphosphatemic (−2.3 mEq/L) HAGMA masked on uncorrected AG (13.2) by severe hypoalbuminemia (Alb 2.1 g/dL → +5.9 mEq/L; AG_corr 18.0). (3) Permissive hypercapnic respiratory acidosis (PaCO₂ 58 vs Winter’s 21–25 mmHg).' },
+      t13: { label: 'Post-Cardiac Arrest + Massive Transfusion + NG Suction + Over-Ventilation', expected: {"hco3": 32.2, "sig": 7.9, "agCorr": 24.5}, pop: 'adult', values: { pco2: 27, na: 145, k: 3.4, cl: 93, lac: 5.8, alb_gdl: 2.1, phos_mgdl: 3.6, bun: 22, osm_meas: 304, ph: 7.69, pao2: 142, fio2: 40 }, stem: '66M post-ROSC and emergency laparotomy after 12 units PRBCs/FFP, continuous NG suction, and high minute ventilation: pH 7.69, PaCO₂ 27, Na 145, K 3.4, Cl 93, Lac 5.8, Alb 2.1. What dangerous pathology is hidden beneath pH 7.69?', answer: 'Alkalemic Triple Disorder masking shock: (1) Combined metabolic alkalosis from hepatic citrate-to-bicarbonate metabolism, hypernatremia/relative hypochloremia (Na 145, Cl_corr 89.8 → +14.2 mEq/L), continuous NG HCl loss, and dilutional hypoalbuminemia (Alb 2.1 → +5.9 mEq/L), raising SIDa to 53.3 mEq/L. (2) Persistent post-arrest lactic/high-SIG HAGMA (Lac 5.8, AG_corr 24.5, SIG 7.9). (3) Iatrogenic ventilator respiratory alkalosis (PaCO₂ 27 vs expected ~40–50 mmHg [45 ± 5]).' },
+      t14: { label: 'Pyroglutamic (5-Oxoproline) Acidosis + Loop Diuretic + Ventilatory Fatigue', expected: {"hco3": 26.9, "sig": 12.3, "agCorr": 23.4}, pop: 'adult', values: { pco2: 54, pao2: 68, fio2: 28, na: 135, k: 3.3, cl: 89, lac: 1.3, alb_gdl: 2.3, phos_mgdl: 3.5, glu: 98, bun: 18, osm_meas: 286, ph: 7.31 }, stem: '63F on chronic acetaminophen, flucloxacillin, and IV furosemide develops pneumonia and impending respiratory fatigue: pH 7.31, PaCO₂ 54, Na 135, K 3.3, Cl 89, Lac 1.3, Alb 2.3, Osm 286. Lactate, ketones, and osmolal gap are normal—explain the high AG/SIG.', answer: 'Triple Disorder with Normal Lactate & Normal Osmolal Gap: (1) High-SIG metabolic acidosis (AG_corr 23.4, SIG 12.3 mEq/L) from 5-oxoproline (pyroglutamic acid) accumulation due to glutathione depletion (chronic paracetamol + flucloxacillin + sepsis). (2) Diuretic hypochloremic (Cl_corr 92.3 → +11.7) and hypoalbuminemic (Alb 2.3 → +5.3) metabolic alkalosis keeping HCO₃⁻ at 26.9 mmol/L. (3) Acute hypercapnic respiratory acidosis from ventilatory fatigue (PaCO₂ 54).' },
+      t15: { label: 'Propylene Glycol Toxicity (IV Lorazepam) + NG Suction + COPD Hypercapnia', expected: {"hco3": 30.6, "sig": 7.6, "agCorr": 21.4}, pop: 'adult', values: { pco2: 56, pao2: 66, fio2: 28, na: 137, k: 3.4, cl: 88, lac: 3.8, alb_gdl: 2.8, phos_mgdl: 3.8, glu: 102, bun: 18, etoh: 0, osm_meas: 336, ph: 7.35 }, stem: '59M with COPD sedated on high-dose IV lorazepam infusion with continuous NG suction: pH 7.35, PaCO₂ 56, Na 137, K 3.4, Cl 88, Lac 3.8, Alb 2.8, EtOH 0, Meas Osm 336. Why is pH completely normal (7.35)?', answer: 'Normal-pH Triple Disorder with Massive Osmolal Gap: (1) High-SIG + lactic acidosis (AG_corr 21.4, SIG 7.6, Lac 3.8) with a 49.9 mOsm/kg osmolal gap from IV lorazepam propylene glycol vehicle accumulation. (2) Gastric NG suction hypochloremic (Cl_corr 89.9 → +14.1) and hypoalbuminemic (+3.9) metabolic alkalosis holding HCO₃⁻ at 30.6 mmol/L. (3) Chronic/acute-on-chronic COPD respiratory acidosis (PaCO₂ 56).' },
+      t16: { label: 'Tumor Lysis Syndrome + Hyperphosphatemia + Sepsis Hyperventilation', expected: {"hco3": 14.1, "sig": 19.2, "agCorr": 37.6}, pop: 'adult', values: { pco2: 22, na: 147, k: 6.1, cl: 98, lac: 5.8, ca: 1.7, alb_gdl: 2.9, phos_mgdl: 11.4, osm_meas: 310, ph: 7.42 }, stem: '52M with Burkitt lymphoma post-chemotherapy, febrile and hypotensive: pH 7.42, PaCO₂ 22, Na 147, K 6.1, Cl 98, Lac 5.8, iCa²⁺ 1.7 mEq/L, Phos 11.4, Alb 2.9. Explain the normal pH.', answer: 'Three processes masked by pH 7.42: (1) Severe multifactorial metabolic acidosis (SBE −9.3): lactic acidosis (−4.6), extreme hyperphosphatemia (−4.7), and high SIG (≈ 19.2). (2) Primary respiratory alkalosis from sepsis/cytokine hyperventilation: PaCO₂ 22 is below Winter’s 27–31 for HCO₃⁻ 14.1. (3) Alkalinizing hypernatremic/relative hypochloremic shift (Cl_corr 93.3, +10.7) and hypoalbuminemia (+3.6); Δ/Δ is 2.47.' },
+      t17: { label: 'Acetazolamide + Thiazide Contraction + Obesity Hypoventilation', expected: {"hco3": 22.4, "sig": -2.6, "agCorr": 8.3}, pop: 'adult', values: { pco2: 58, pao2: 64, na: 134, k: 2.9, cl: 103, lac: 1.1, alb_gdl: 4.1, phos_mgdl: 3.5, osm_meas: 278, ph: 7.20, una: 42, uk: 34, ucl: 58, uph: 7.5 }, stem: '59M with OHS started on acetazolamide while taking chlorthalidone: pH 7.20, PaCO₂ 58, Na 134, K 2.9, Cl 103, Alb 4.1, U-pH 7.5, U-Na 42, U-K 34, U-Cl 58. Why is HCO₃⁻ only 22.4?', answer: 'Three processes: (1) Chronic OHS respiratory acidosis (PaCO₂ 58 would normally compensate to HCO₃⁻ ≈ 31). (2) Acetazolamide-induced proximal bicarbonate wasting / hyperchloremic NAGMA (Cl_corr 107.6, −3.6 mEq/L; U-pH 7.5, UAG +18) pulls HCO₃⁻ down to 22.4 (SBE −4.6). (3) Thiazide-induced hypokalemia (K 2.9) and dilutional hyponatremia (Na 134, −1.5 mEq/L) blunt the expected hyperchloremia.' },
+      t18: { label: 'Pediatric D-Lactic Acidosis (Short Bowel) + Ileostomy + Bronchiolitis', expected: {"hco3": 12.3, "sig": 9.1, "agCorr": 19.2}, pop: 'pediatric', values: { pco2: 46, na: 138, k: 3.4, cl: 107, lac: 1.0, alb_gdl: 3.8, phos_mgdl: 4.9, ph: 7.04 }, stem: '6yo with short-bowel syndrome and high-output ileostomy develops ataxia and RSV bronchiolitis: pH 7.04, PaCO₂ 46, Na 138, K 3.4, Cl 107, L-Lactate 1.0, Alb 3.8. Why is SIG high when L-lactate is normal?', answer: 'Pediatric triple acidosis: (1) D-lactic acidosis from colonic bacterial carbohydrate fermentation (unmeasured by standard L-lactate assays): AG_corr 19.2, SIG ≈ 9.1 despite L-lactate 1.0. (2) Ileostomy bicarbonate loss causing hyperchloremic NAGMA (Cl_corr 107, −3.0 mEq/L; Δ/Δ 0.74). (3) Acute respiratory acidosis from bronchiolitis (PaCO₂ 46 vs Winter’s 24–28 for HCO₃⁻ 12.3).' },
+      t19: { label: 'Hyperemesis Gravidarum + Starvation Ketoacidosis + Milk-Alkali', expected: {"hco3": 26.8, "sig": 12.3, "agCorr": 25.4}, pop: 'pregnancy', values: { pco2: 34, na: 133, k: 2.8, cl: 83, lac: 1.5, ca: 3.4, alb_gdl: 3.1, phos_mgdl: 3.2, glu: 64, osm_meas: 276, ph: 7.51 }, stem: '27F at 14 wks gestation with severe hyperemesis taking large doses of calcium carbonate antacids: pH 7.51, PaCO₂ 34, Na 133, K 2.8, Cl 83, iCa²⁺ 3.4 mEq/L, Lac 1.5, Glu 64, Alb 3.1. Deconstruct.', answer: 'Pregnancy triple disorder: (1) Severe hypochloremic metabolic alkalosis from emesis + CaCO₃ alkali load (Cl_corr 85.5 against pregnancy ref 106, +20.5 mEq/L; hypercalcemia iCa²⁺ 3.4 mEq/L impairs renal HCO₃⁻ excretion; confirm milk-alkali syndrome with renal function and total calcium). (2) Concurrent starvation ketoacidosis (AG_corr 25.4, SIG ≈ 12.3, Glu 64; Δ/Δ N/A because HCO₃⁻ 26.8 exceeds ref). (3) PaCO₂ 34 matches the expected pregnancy metabolic alkalosis compensation (30 + 0.7 × 6.8 ≈ 35 ± 5 mmHg).' }
     };
     function updateV3Blocks(d) {
 
@@ -1654,7 +2014,7 @@
       if (state.una < 25) warnings.push('Urine Na⁺ < 25 mmol/L: UAG may be falsely elevated.');
       if (state.unh4 === null) warnings.push('Direct urine NH₄⁺ not entered; UAG/UOG are surrogates.');
       if (Math.abs(d.sbeResidual) > 2.5) warnings.push(`SBE Residual ${d.sbeResidual.toFixed(1)} mEq/L: linear Fencl–Story terms diverge at extremes.`);
-      if (state.population !== 'adult') warnings.push(`SIG_adj offset (${SIG_OFFSET.toFixed(2)} mEq/L) is calibrated to the adult reference model; ±0.8–1.7 mEq/L baseline shifts occur in ${d.pop.label}.`);
+      if (state.population !== 'adult') warnings.push(`SIG_adj uses the ${d.pop.label} reference baseline (${d.sigOffset.toFixed(2)} mEq/L).`);
       const agBaseUsed = Number.isFinite(state.agNormal) ? state.agNormal : d.pop.agBase;
       warnings.push(`AG baseline ${agBaseUsed.toFixed(1)} mEq/L (${Number.isFinite(state.agNormal) ? 'lab override' : d.pop.label + ' auto'}) | PEEP ${Number(state.peep) || 0} cmH₂O (${escHtml(state.support)}).`);
       document.getElementById('out-model-warnings').innerHTML = warnings.map(w => `<p>&bull; ${w}</p>`).join('');
@@ -1744,16 +2104,20 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      if (window.lucide) lucide.createIcons();
+      let raw = null;
       try {
-        let raw = null;
-        if (location.hash.startsWith('#s=')) raw = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
-        else { const saved = localStorage.getItem('steward_workbench_v1'); if (saved) raw = JSON.parse(saved); }
-        if (raw) Object.assign(state, sanitizeImportedState(raw));
-        state.basePco2ForVe = state.pco2;
-        applySampleTypeUI();
-        setMode(state.mode || 'sim');
-      } catch (e) { Object.assign(state, NORMAL, { population: 'adult', mode: 'sim', sampleType: 'abg', snapshots: [] }); }
+        if (location.hash.startsWith('#s=')) {
+          raw = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
+          if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+        } else {
+          const saved = localStorage.getItem('stewart_workbench_v1') || localStorage.getItem('steward_workbench_v1');
+          if (saved) raw = JSON.parse(saved);
+        }
+      } catch (e) { raw = null; }
+      if (raw) Object.assign(state, sanitizeImportedState(raw));
+      state.basePco2ForVe = state.pco2;
+      applySampleTypeUI();
+      setMode(state.mode || 'sim');
       syncInputsFromState(); renderAll(); renderSnapshots();
     });
   </script>
